@@ -518,6 +518,14 @@
     .foot { display: none; }
     #streakChip, #wallet { min-height: 0; margin-top: 4px; font-size: 13px; }
   }
+
+  #installBtn { width: 100%; margin-top: 10px; padding: 12px; border-radius: 99px; border: 3px solid #fff;
+    background: #ffd166; color: #4a2a00; font-weight: 950; font-size: 15px; cursor: pointer; }
+  @media (max-width: 640px) {
+    .slot { width: 40px; height: 40px; }
+    .stats { font-size: 12px; }
+    #coach:empty, #wallet:empty, #streakChip:empty { display: none; }
+  }
 </style>
 </head>
 <body>
@@ -565,8 +573,8 @@
     <button id="restart">↻ Restart level</button>
     <button id="statsBtn">📊 Stats</button>
     <button id="shopBtn">🛒 Shop</button>
-    <button id="installBtn" hidden>📲 Install app</button>
   </div>
+  <button id="installBtn" hidden>📲 Install app</button>
   <p class="foot">Matching gems fill the jar. Other gems wait on the Jam Shelf.<br>Jam Shelf full with no match on top = jammed. Keys 1–5 tap, R restarts.<br>Pixel sprites via DogSprite templates (MIT).</p>
 
   <div id="combo" aria-hidden="true"></div>

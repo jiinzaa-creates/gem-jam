@@ -1,5 +1,5 @@
 // Gem Jam service worker — offline-first, cache the whole game.
-const CACHE = "gemjam-v21";
+const CACHE = "gemjam-v22";
 const ASSETS = [
   "./", "./index.html", "./manifest.webmanifest",
   "./icons/icon-192.png", "./icons/icon-512.png",
