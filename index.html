@@ -1173,16 +1173,17 @@ function renderShop() {
     "<div>🪙 <b>" + meta.coins + "</b> Jam Coins · 🛡 <b>" + meta.shields + "</b> Shields" +
     (meta.removeAds ? " · 🚫 Ads removed" : "") + "</div>" +
     item("🛡 Streak Shield", "Auto-saves your streak + clears the shelf on jam", "40 🪙", "buyShield", meta.coins < 40) +
-    item("🪙 Coin Pack", "+300 Jam Coins", "$0.99 TEST", "buyCoins", false) +
-    item("⭐ Starter Pack", "+500 coins, 2 shields, Remove Ads", "$1.99 TEST", "buyStarter", false) +
-    item("🚫 Remove Ads", "No interstitials, forever", meta.removeAds ? "Owned ✓" : "$2.99 TEST", "buyNoAds", meta.removeAds) +
-    "<div style='margin-top:8px;opacity:.7'>Test mode: buttons grant instantly, no real money or ads. " +
-    "Real AdMob/IAP wiring needs store accounts + approval.</div>";
+    item("🪙 Coin Pack", "+300 Jam Coins", "$0.99", "buyCoins", false) +
+    item("⭐ Starter Pack", "+500 coins, 2 shields, Remove Ads", "$1.99", "buyStarter", false) +
+    item("🚫 Remove Ads", "No interstitials, forever", meta.removeAds ? "Owned ✓" : "$2.99", "buyNoAds", meta.removeAds) +
+    "<div style='margin-top:8px;opacity:.7'>Secure checkout by Stripe. " +
+    "Purchases apply automatically when you return to the game.</div>";
   const grant = fn => () => { fn(); saveMeta(); renderWallet(); renderShop(); };
   $("buyShield").onclick = grant(() => { if (meta.coins >= 40) { meta.coins -= 40; meta.shields++; logEvent("shop_shield", {}); } });
-  $("buyCoins").onclick = grant(() => { meta.coins += 300; logEvent("shop_coins_test", {}); });
-  $("buyStarter").onclick = grant(() => { meta.coins += 500; meta.shields += 2; meta.removeAds = true; logEvent("shop_starter_test", {}); });
-  $("buyNoAds").onclick = grant(() => { meta.removeAds = true; logEvent("shop_remove_ads_test", {}); });
+  const checkout = (url, name) => () => { logEvent("shop_checkout", { item: name }); location.href = url; };
+  $("buyCoins").onclick = checkout("https://buy.stripe.com/6oU5kFc9t4uI1KV9ZMdEs00", "coins300");
+  $("buyStarter").onclick = checkout("https://buy.stripe.com/dRm9AV3CXaT64X7fk6dEs01", "starter");
+  $("buyNoAds").onclick = checkout("https://buy.stripe.com/3cI3cxa1lf9m89jgoadEs02", "noads");
 }
 $("shopBtn").addEventListener("click", () => {
   const panel = $("shopPanel");
