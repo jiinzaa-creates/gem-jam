@@ -535,9 +535,228 @@
   .upcoming.hidden-gem { background: rgba(255,255,255,.18); color: rgba(255,255,255,.75); font-weight: 950; }
   #dailyBtn { width: 100%; margin-top: 10px; padding: 12px; border-radius: 99px; border: 3px solid #fff;
     background: linear-gradient(90deg,#4da3ff,#2ee6a8); color: #06283d; font-weight: 950; font-size: 15px; cursor: pointer; }
+
+  /* ===== ART OVERHAUL v25 — reference: magical confectionery ===== */
+  :root{--ruby:#FF304F;--sapphire:#168BFF;--emerald:#24DF72;--topaz:#FFD52B;--amethyst:#C568FF;
+    --frame:#9147D8;--board:#30183D;--gold:#FFC857;--cream:#FFF3D6;--plum:#351634;--sky:#83E5F5;
+    --hills:#99DA77;--coral:#FF674D;--teal:#008EAA}
+  body{padding:0;place-items:start center;background:linear-gradient(180deg,#6fd8f2 0%,var(--sky) 30%,#c9f2d8 62%,#8fd96e 100%)}
+  body.chapter-deep{background:linear-gradient(180deg,#12082e 0%,#24104d 45%,#123a4d 100%)}
+  .env-crystals{display:none} body.chapter-deep .env-crystals{display:block}
+  .env-hills{display:block;height:30vh;background:
+    radial-gradient(120% 90% at 85% 0%,#ffe9a8 0 12%,transparent 13%),
+    radial-gradient(90% 100% at 15% 110%,#7cc95e 0 55%,transparent 56%),
+    radial-gradient(100% 110% at 85% 115%,#5db84e 0 55%,transparent 56%),
+    linear-gradient(180deg,transparent,#69c454)}
+  body.chapter-deep .env-hills{background:radial-gradient(80% 90% at 20% 110%,#2a1656 0 55%,transparent 56%),radial-gradient(90% 100% at 85% 115%,#173a52 0 55%,transparent 56%),linear-gradient(180deg,transparent,#1b0f3d)}
+  .env-clouds{background:
+    radial-gradient(90px 34px at 12% 9%,rgba(255,253,240,.95) 60%,transparent 61%),
+    radial-gradient(120px 40px at 88% 14%,rgba(255,253,240,.9) 60%,transparent 61%),
+    radial-gradient(70px 26px at 65% 5%,rgba(255,255,255,.85) 60%,transparent 61%)}
+  body.chapter-deep .env-clouds{opacity:.25}
+  .stage{width:min(480px,100%)}
+  .mascot{display:none!important}
+  .game{width:100%;background:transparent;border:none;box-shadow:none;padding:8px 10px 14px;border-radius:0;overflow:visible}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  /* header pills */
+  header.topbar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .pause-btn{width:48px;height:48px;border-radius:50%;border:3px solid var(--plum);cursor:pointer;color:#fff;
+    font-size:17px;font-weight:950;background:radial-gradient(circle at 32% 26%,#c084fc,#7c3aed 60%,#5b21b6);
+    box-shadow:0 4px 0 rgba(53,22,52,.55),inset 0 2px 3px rgba(255,255,255,.6)}
+  .level-pill{display:flex;align-items:center;gap:4px;background:linear-gradient(180deg,#a855f7,#7c3aed 55%,#6d28d9);
+    border:3px solid var(--plum);border-radius:99px;padding:6px 14px;box-shadow:0 4px 0 rgba(53,22,52,.5),inset 0 2px 3px rgba(255,255,255,.55)}
+  .level-pill #phaseText{color:#fff;font-weight:950;font-size:19px;letter-spacing:.6px;text-shadow:0 2px 0 rgba(53,22,52,.5);white-space:nowrap}
+  .level-pill button{background:rgba(255,255,255,.25);border:none;color:#fff;width:24px;height:24px;border-radius:50%;font-weight:950;cursor:pointer;line-height:1}
+  .level-pill button:disabled{opacity:.3}
+  .streak-pill{display:flex;align-items:center;gap:4px;background:linear-gradient(180deg,#fff8e6,var(--cream));
+    border:3px solid var(--plum);border-radius:99px;padding:6px 14px;font-weight:950;font-size:19px;color:var(--plum);
+    box-shadow:0 4px 0 rgba(53,22,52,.45)}
+  .streak-pill .flame{filter:drop-shadow(0 1px 0 rgba(0,0,0,.25))}
+  #phase{display:none}
+  #streakChip{color:var(--plum);text-shadow:none;font-size:12.5px;margin-top:5px;min-height:16px}
+  body.chapter-deep #streakChip{color:#ffe9a8}
+  #wallet{color:var(--plum);font-size:13px;margin-top:2px}
+  body.chapter-deep #wallet{color:#fff}
+  .progress{height:10px;border:2px solid rgba(53,22,52,.55);background:rgba(255,255,255,.45);margin:7px 2px 3px}
+  .stats{color:var(--plum);font-size:12px;padding:0 4px}
+  body.chapter-deep .stats{color:#e9defc}
+  .hint{background:rgba(255,243,214,.92);color:var(--plum);border:2px solid rgba(53,22,52,.35);font-size:13.5px;padding:6px 12px;margin:7px 6px 0}
+  /* jar */
+  .target-wrap{position:relative;margin:2px 0 0;text-align:center}
+  .target-label{color:var(--plum);opacity:.85;font-size:12px;margin-top:2px}
+  body.chapter-deep .target-label{color:#ffe9a8}
+  #keeperImg{position:absolute;left:0;bottom:26px;width:clamp(64px,19vw,92px);image-rendering:pixelated;z-index:3;
+    filter:drop-shadow(0 5px 3px rgba(53,22,52,.4));animation:keeperBob 1.8s ease-in-out infinite;pointer-events:none}
+  @keyframes keeperBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+  body.mood-party #keeperImg{animation:keeperCheer .35s ease-in-out 6}
+  @keyframes keeperCheer{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-10px) rotate(2deg)}}
+  body.mood-worried #keeperImg{animation:keeperWorry .16s ease-in-out infinite}
+  @keyframes keeperWorry{0%,100%{transform:translateX(0)}50%{transform:translateX(2px)}}
+  body.mood-sad #keeperImg{filter:grayscale(.6) drop-shadow(0 5px 3px rgba(53,22,52,.4))}
+  .jar{position:relative;width:min(235px,58vw);height:clamp(128px,24dvh,178px);margin:4px auto 0;
+    background:linear-gradient(100deg,rgba(255,255,255,.5),rgba(210,240,255,.16) 30%,rgba(255,255,255,.08) 55%,rgba(190,230,255,.4));
+    border:4px solid rgba(220,245,255,.95);border-radius:26px 26px 34px 34px/20px 20px 40px 40px;
+    box-shadow:inset 0 0 0 2px rgba(120,180,220,.35),inset -14px 0 24px rgba(160,220,255,.35),inset 12px 0 20px rgba(255,255,255,.5),0 10px 18px rgba(53,22,52,.25)}
+  .jar::before{content:"";position:absolute;top:-13px;left:7%;right:7%;height:20px;border-radius:50%;
+    background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(190,230,255,.35));border:4px solid rgba(220,245,255,.95)}
+  .jar::after{content:"";position:absolute;left:9%;top:16%;width:9%;height:58%;border-radius:99px;background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,.05))}
+  .jar.pop{animation:jarPop .22s ease-out}
+  @keyframes jarPop{40%{transform:scale(1.045)}}
+  .jar.jar-complete{animation:jarComplete .55s ease-out}
+  @keyframes jarComplete{30%{transform:scale(1.07) rotate(-1.5deg)}60%{transform:scale(1.03) rotate(1.5deg)}}
+  .ribbon{position:absolute;top:12px;left:-3px;right:-3px;height:17px;z-index:2;border-top:2px solid rgba(160,20,40,.5);border-bottom:2px solid rgba(160,20,40,.5);
+    background:repeating-linear-gradient(90deg,rgba(230,40,70,.9) 0 11px,rgba(255,255,255,.92) 11px 22px),repeating-linear-gradient(0deg,rgba(230,40,70,.55) 0 8px,rgba(255,255,255,.5) 8px 16px);background-blend-mode:multiply}
+  .bow{position:absolute;top:2px;left:50%;transform:translateX(-50%);z-index:3;width:74px;height:42px;pointer-events:none}
+  .bow i{position:absolute;top:4px;width:32px;height:24px;border:2px solid rgba(160,20,40,.65);
+    background:repeating-linear-gradient(45deg,#e62846 0 7px,#fff 7px 14px)}
+  .bow i:first-child{left:0;border-radius:60% 40% 40% 60%/70% 50% 50% 70%;transform:rotate(-16deg)}
+  .bow i:nth-child(2){right:0;border-radius:40% 60% 60% 40%/50% 70% 70% 50%;transform:rotate(16deg)}
+  .bow b{position:absolute;left:50%;top:9px;transform:translateX(-50%);width:16px;height:16px;border-radius:5px;background:#e62846;border:2px solid rgba(160,20,40,.7)}
+  .bow u{position:absolute;top:24px;width:15px;height:20px;text-decoration:none;border:2px solid rgba(160,20,40,.6);
+    background:repeating-linear-gradient(45deg,#e62846 0 6px,#fff 6px 12px)}
+  .bow u:nth-of-type(1){left:14px;transform:rotate(18deg);clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%)}
+  .bow u:nth-of-type(2){right:14px;transform:rotate(-18deg);clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%)}
+  #jarGems{position:absolute;left:6%;right:6%;bottom:7px;display:flex;flex-wrap:wrap-reverse;justify-content:center;align-items:flex-end;gap:1px;z-index:1}
+  #jarGems .gem{width:clamp(34px,10.5vw,52px)}
+  .plaque{position:relative;z-index:4;display:inline-flex;align-items:center;gap:9px;margin-top:-17px;
+    background:linear-gradient(180deg,#fff8e6,var(--cream) 55%,#ffe3ae);border:3px solid #d99a2b;border-radius:16px;
+    padding:4px 20px;box-shadow:0 4px 0 rgba(53,22,52,.4),inset 0 2px 2px #fff}
+  .plaque .gem{width:30px}
+  .plaque #targetNeed{font-size:27px;font-weight:950;color:var(--plum);letter-spacing:.5px}
+  .next{margin-top:5px;min-height:24px}
+  .next span{color:var(--plum);opacity:.75} body.chapter-deep .next span{color:#e9defc}
+  .next .chip{width:24px;height:24px;background:transparent!important;border:none;filter:none;padding:0}
+  .next .chip .gem{width:24px}
+  /* shelf */
+  .shelf-wrap{position:relative;margin-top:13px;background:linear-gradient(180deg,#ffe29a,var(--gold) 45%,#e8a33d);
+    border:3px solid #9a6414;border-radius:26px;padding:15px 10px 9px;box-shadow:0 6px 0 rgba(53,22,52,.4),inset 0 2px 3px #fff8}
+  .shelf-name{position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:linear-gradient(180deg,#8b3fd9,#6d28d9);
+    color:var(--cream);font-weight:950;letter-spacing:1.6px;font-size:14px;padding:3px 22px;border-radius:99px;border:3px solid #9a6414;white-space:nowrap}
+  .buffer{margin:0;padding:0;background:transparent;border:none;width:auto;display:flex;justify-content:center;gap:8px}
+  .buffer .slot{flex:1;max-width:86px;height:auto;aspect-ratio:1.08;border-radius:16px;background:radial-gradient(90% 90% at 50% 20%,#4a2566,#351634);
+    border:3px solid rgba(53,22,52,.8);box-shadow:inset 0 5px 9px rgba(0,0,0,.55);display:grid;place-items:center;padding:4px}
+  .buffer .slot .gem{width:88%}
+  .buffer .slot:not(.filled){border:3px dashed rgba(255,216,120,.9);background:radial-gradient(90% 90% at 50% 20%,#43215c,#2c1230)}
+  .buffer .slot.prism{border-color:#fff}
+  .buffer.warm .slot{border-color:#ffb020}
+  .buffer.danger{animation:dangerPulse .8s ease-in-out infinite}
+  .buffer-label{display:none}
+  /* board */
+  .columns{margin-top:11px;gap:5px;background:linear-gradient(180deg,#a855f7,var(--frame) 40%,#7c3aed);
+    border:3px solid #4c1d95;border-radius:26px;padding:9px 7px;box-shadow:0 7px 0 rgba(53,22,52,.45),inset 0 3px 4px rgba(255,255,255,.5);align-items:stretch}
+  .col{flex:1;max-width:none;background:linear-gradient(180deg,#3a1e4d,var(--board));border:2px solid rgba(196,141,255,.4);
+    border-radius:17px;padding:6px 3px 4px;gap:4px;box-shadow:inset 0 6px 12px rgba(0,0,0,.5)}
+  .col .key{color:rgba(255,243,214,.55)}
+  .col.guided::before{top:-30px}
+  /* gems */
+  .gem{position:relative;display:block;aspect-ratio:1;pointer-events:none}
+  .gem svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 3px 0 rgba(53,22,52,.45))}
+  .gem .shape{position:absolute;inset:3%;background:var(--g)}
+  .gem .shape::before{content:"";position:absolute;inset:0;background:
+    linear-gradient(115deg,rgba(255,255,255,.55) 0 18%,transparent 34%),
+    linear-gradient(245deg,rgba(0,0,0,.28) 0 22%,transparent 42%),
+    linear-gradient(0deg,rgba(0,0,0,.18),transparent 45%)}
+  .gem .shape::after{content:"";position:absolute;left:16%;top:9%;width:26%;height:15%;border-radius:50%;
+    background:rgba(255,255,255,.9);transform:rotate(-24deg)}
+  .gem .eye{position:absolute;top:43%;width:8.5%;height:13%;border-radius:50%;background:#2a1226;z-index:2}
+  .gem .eye.l{left:33%}.gem .eye.r{right:33%}
+  .gem .mouth{position:absolute;left:50%;top:52%;width:17%;height:11%;transform:translateX(-50%);z-index:2;
+    border-bottom:3px solid #2a1226;border-radius:50%}
+  .gem .blush{position:absolute;top:55%;width:15%;height:8%;border-radius:50%;background:rgba(255,150,175,.85);z-index:2}
+  .gem .blush.l{left:17%}.gem .blush.r{right:17%}
+  .gem.c-R{--g:radial-gradient(circle at 34% 28%,#ff8fa3,var(--ruby) 55%,#c40f35)}
+  .gem.c-R .shape{clip-path:path('M50 88 C20 64 4 46 4 28 C4 12 16 3 29 3 C40 3 47 10 50 17 C53 10 60 3 71 3 C84 3 96 12 96 28 C96 46 80 64 50 88 Z')}
+  .gem.c-B{--g:radial-gradient(circle at 36% 30%,#8fd4ff,var(--sapphire) 55%,#0b5fc4)}
+  .gem.c-B .shape{clip-path:path('M50 2 C58 18 88 44 88 66 C88 84 71 97 50 97 C29 97 12 84 12 66 C12 44 42 18 50 2 Z')}
+  .gem.c-G{--g:radial-gradient(circle at 34% 28%,#9dffc4,var(--emerald) 55%,#0da35c)}
+  .gem.c-G .shape{inset:7%;border-radius:24%;box-shadow:inset 0 0 0 5px rgba(255,255,255,.28),inset 0 -9px 0 rgba(0,0,0,.18)}
+  .gem.c-Y{--g:radial-gradient(circle at 40% 34%,#fff3a6,var(--topaz) 55%,#e89b00)}
+  .gem.c-Y .shape{clip-path:polygon(50% 1%,63% 32%,97% 35%,70% 57%,80% 91%,50% 71%,20% 91%,30% 57%,3% 35%,37% 32%)}
+  .gem.c-P{--g:radial-gradient(circle at 38% 30%,#ecc9ff,var(--amethyst) 55%,#8b3fd9)}
+  .gem.c-P .shape{clip-path:polygon(50% 1%,97% 50%,50% 99%,3% 50%)}
+  .gem.c-W{--g:conic-gradient(from 210deg,#ff5d73,#ffd166,#2ee6a8,#4da3ff,#b388ff,#ff5d73)}
+  .gem.c-W .shape{inset:8%;border-radius:50%;animation:wildSpin 3.2s linear infinite}
+  .gem.c-W .crown{position:absolute;left:50%;top:-4%;transform:translateX(-50%) rotate(-8deg);z-index:3;width:38%;height:24%;
+    background:linear-gradient(180deg,#ffe29a,#e8a33d);clip-path:polygon(0 100%,0 25%,26% 62%,50% 0,74% 62%,100% 25%,100% 100%)}
+  @keyframes wildSpin{to{filter:hue-rotate(360deg) drop-shadow(0 3px 0 rgba(53,22,52,.55))}}
+  /* playable vs buried */
+  .piece{position:relative;width:min(100%,72px);aspect-ratio:1;height:auto;background:transparent!important;border:none;box-shadow:none;
+    padding:0;cursor:pointer;border-radius:16px;animation:none;filter:none}
+  .piece .gem{width:100%}
+  .piece::before{content:"";position:absolute;inset:-3.5%;border-radius:19%;background:var(--cream);
+    box-shadow:0 4px 0 rgba(53,22,52,.5);z-index:0}
+  .piece .gem{z-index:1}
+  .piece.match::before{background:#fff;box-shadow:0 0 0 3px var(--gold),0 4px 0 rgba(53,22,52,.5)}
+  .piece:active{transform:scale(.9)}
+  .piece:hover{filter:brightness(1.06)}
+  .upcoming{position:relative;width:88%;aspect-ratio:1;height:auto;background:transparent!important;border:none;border-radius:0;
+    opacity:1;filter:brightness(.78) saturate(.92);display:block;padding:0}
+  .upcoming .gem{width:100%}
+  .upcoming.hidden-gem{display:grid;place-items:center;background:rgba(255,243,214,.14)!important;border:2px dashed rgba(255,243,214,.4);
+    border-radius:16px;color:rgba(255,243,214,.85);font-weight:950;font-size:19px;filter:none}
+  .slot .gem{filter:none}
+  .fly-gem{position:fixed;z-index:60;pointer-events:none;transition:transform .26s cubic-bezier(.3,.7,.4,1),opacity .26s}
+  /* power + secondary */
+  .power-row{display:flex;gap:10px;margin-top:12px}
+  .power-row button{flex:1;padding:13px 6px;border-radius:99px;border:3px solid var(--plum);cursor:pointer;color:#fff;
+    font-size:19px;font-weight:950;letter-spacing:.5px;text-shadow:0 2px 0 rgba(53,22,52,.45)}
+  #xrayBtn{background:linear-gradient(180deg,#12b5cf,var(--teal) 60%,#00677d);box-shadow:0 5px 0 rgba(53,22,52,.55),inset 0 2px 3px rgba(255,255,255,.6)}
+  #slotBtn{background:linear-gradient(180deg,#a855f7,#7c3aed 60%,#5b21b6);box-shadow:0 5px 0 rgba(53,22,52,.55),inset 0 2px 3px rgba(255,255,255,.6)}
+  .power-row button:disabled{opacity:.55;cursor:default}
+  .power-row button:active:not(:disabled){transform:translateY(3px)}
+  .power-row small{display:block;font-size:11px;font-weight:800;opacity:.92}
+  .actions{margin-top:10px;gap:6px;flex-wrap:wrap}
+  .actions button{flex:1 1 21%;padding:8px 3px;font-size:13px;border-radius:99px;border:2px solid rgba(53,22,52,.6);
+    background:rgba(255,243,214,.92);color:var(--plum);font-weight:900;box-shadow:0 3px 0 rgba(53,22,52,.4)}
+  #dailyBtn,#installBtn{margin-top:8px;padding:9px;font-size:14px;border:2px solid rgba(53,22,52,.6)}
+  .foot{color:var(--plum);opacity:.65} body.chapter-deep .foot{color:#e9defc}
+  /* panels */
+  #cabinetPanel,#pausePanel{margin-top:12px;padding:15px;border-radius:22px;text-align:left;color:var(--plum);
+    background:linear-gradient(180deg,#a06a35,#7c4f22);border:3px solid #5d3a15;box-shadow:0 6px 0 rgba(53,22,52,.45)}
+  #cabinetPanel h3,#pausePanel h3{margin:0 0 4px;color:var(--cream)}
+  #cabinetPanel .cab-sub{color:#ffe9c4;font-size:13px;font-weight:700;margin-bottom:10px}
+  .cab-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+  .cab-jar{background:linear-gradient(180deg,#8a5a2b,#6e451d);border:2px solid #d99a2b;border-radius:14px;padding:7px 3px 5px;
+    cursor:pointer;text-align:center;color:var(--cream);font-size:10.5px;font-weight:900;line-height:1.25}
+  .cab-jar .mini-jar{position:relative;width:44px;height:50px;margin:0 auto 3px;border:3px solid rgba(220,245,255,.9);
+    border-radius:9px 9px 13px 13px;background:rgba(210,240,255,.22);display:grid;place-items:center}
+  .cab-jar .mini-jar::before{content:"";position:absolute;top:-6px;left:18%;right:18%;height:8px;
+    background:repeating-linear-gradient(45deg,#e62846 0 5px,#fff 5px 10px);border-radius:3px}
+  .cab-jar .mini-jar .gem{width:32px}
+  .cab-jar.locked{opacity:.75}.cab-jar.locked .gem{filter:grayscale(1) brightness(.45)}
+  #cabinetDetail{margin-top:11px;background:var(--cream);border-radius:15px;padding:11px 13px;font-size:14px;line-height:1.45}
+  #pausePanel{background:linear-gradient(180deg,#fff8e6,var(--cream));border-color:#d99a2b}
+  #pausePanel button{display:block;width:100%;margin-top:8px;padding:11px;border-radius:99px;border:2px solid rgba(53,22,52,.6);
+    background:#fff;color:var(--plum);font-weight:950;cursor:pointer}
+  .overlay{background:rgba(35,14,54,.72)}
+  .board-wobble{animation:boardWobble .3s ease-in-out}
+  @keyframes boardWobble{25%{transform:translateX(-5px) rotate(-.5deg)}65%{transform:translateX(5px) rotate(.5deg)}}
+  @media (max-width:640px){
+    .game{padding:6px 7px 12px}
+    .jar{height:clamp(118px,21dvh,160px)}
+    .piece{width:min(100%,clamp(36px,calc((100dvh - 520px)/var(--depth,4)),68px))}
+    .upcoming{width:min(88%,clamp(32px,calc((100dvh - 520px)/var(--depth,4)*.92),62px))}
+    .level-pill #phaseText{font-size:16px}.streak-pill{font-size:16px;padding:5px 11px}
+    .pause-btn{width:43px;height:43px}
+    #keeperImg{bottom:20px}
+    .hint{font-size:12.5px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    #keeperImg,.gem.c-W .shape,.buffer.danger{animation:none!important}
+    .fly-gem{transition:none}
+  }
+
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<radialGradient id="gg-R" cx="34%" cy="28%" r="85%"><stop offset="0%" stop-color="#ff8fa3"/><stop offset="55%" stop-color="#FF304F"/><stop offset="100%" stop-color="#c40f35"/></radialGradient>
+<radialGradient id="gg-B" cx="36%" cy="30%" r="85%"><stop offset="0%" stop-color="#8fd4ff"/><stop offset="55%" stop-color="#168BFF"/><stop offset="100%" stop-color="#0b5fc4"/></radialGradient>
+<radialGradient id="gg-G" cx="34%" cy="28%" r="85%"><stop offset="0%" stop-color="#9dffc4"/><stop offset="55%" stop-color="#24DF72"/><stop offset="100%" stop-color="#0da35c"/></radialGradient>
+<radialGradient id="gg-Y" cx="40%" cy="34%" r="85%"><stop offset="0%" stop-color="#fff3a6"/><stop offset="55%" stop-color="#FFD52B"/><stop offset="100%" stop-color="#e89b00"/></radialGradient>
+<radialGradient id="gg-P" cx="38%" cy="30%" r="85%"><stop offset="0%" stop-color="#ecc9ff"/><stop offset="55%" stop-color="#C568FF"/><stop offset="100%" stop-color="#8b3fd9"/></radialGradient>
+<radialGradient id="gg-W" cx="36%" cy="30%" r="85%"><stop offset="0%" stop-color="#ffffff"/><stop offset="45%" stop-color="#ffd6f2"/><stop offset="75%" stop-color="#a8e6ff"/><stop offset="100%" stop-color="#c9b3ff"/></radialGradient>
+</defs></svg>
 <div class="env-crystals" aria-hidden="true">
   <i style="left:2%;width:70px;height:190px;background:linear-gradient(180deg,#b388ff,#4a2a9e)"></i>
   <i style="left:9%;width:44px;height:120px;background:linear-gradient(180deg,#7ec8ff,#2456c8);animation-delay:.7s"></i>
@@ -551,12 +770,18 @@
 <div class="stage">
 <div id="speech" aria-live="polite"></div>
 <main class="game" aria-label="Gem Jam prototype">
-  <header>
-    <h1>Gem Jam <small>Don't get jammed · 60 levels · the Jam Keepers</small></h1>
-    <button class="icon-btn" id="sound" aria-label="Toggle sound">🔊</button>
+  <h1 class="sr-only">Gem Jam — Don't get jammed</h1>
+  <header class="topbar">
+    <button class="pause-btn" id="pauseBtn" aria-label="Pause menu">❚❚</button>
+    <div class="level-pill"><button id="prevLevel" aria-label="Previous level">‹</button><span id="phaseText">LEVEL 1</span><button id="nextLevel" aria-label="Next level">›</button></div>
+    <div class="streak-pill" aria-label="Jam Streak"><span class="flame">🔥</span><span id="streakNum">0</span></div>
   </header>
-
-  <div id="phase"><button id="prevLevel" aria-label="Previous level">‹</button><span id="phaseText"></span><button id="nextLevel" aria-label="Next level">›</button></div>
+  <div id="pausePanel" hidden>
+    <h3>Gem Jam</h3>
+    <button id="resumeBtn">▶ Resume</button>
+    <button id="pauseRestartBtn">↻ Restart level</button>
+    <button id="sound">🔊 Sound on</button>
+  </div>
   <div id="streakChip"></div>
   <div id="wallet"></div>
   <div id="coach" role="note"></div>
@@ -565,24 +790,35 @@
   <div class="stats"><span id="sorted">Sorted 0/0</span><span id="score">Score 0</span><span id="moves">Moves 0</span></div>
 
   <section class="target-wrap">
-    <div class="target-label" id="targetLabel">Fill this box</div>
-    <div class="target" id="target"><div><div class="big" id="targetIcon">●</div><div class="need" id="targetNeed"></div></div></div>
+    <img id="keeperImg" alt="" aria-hidden="true">
+    <div class="jar" id="target">
+      <div class="ribbon"></div>
+      <div class="bow" aria-hidden="true"><i></i><i></i><b></b><u></u><u></u></div>
+      <div id="jarGems"></div>
+    </div>
+    <div class="plaque"><span id="targetIcon"></span><span id="targetNeed"></span></div>
+    <div class="target-label" id="targetLabel">Fill the jar</div>
     <div class="next" id="next"></div>
   </section>
 
   <p class="hint" id="hint">Tap a matching piece.</p>
 
-  <div class="buffer-label">Jam Shelf — don't let it jam</div>
-  <div class="buffer" id="buffer"></div>
+  <div class="shelf-wrap"><div class="shelf-name">JAM SHELF</div><div class="buffer" id="buffer"></div></div>
 
   <section class="columns" id="columns" aria-label="Pieces"></section>
 
+  <div class="power-row">
+    <button id="xrayBtn">👁 X-RAY<small id="xraySub">reveal deeper gems · 30 coins</small></button>
+    <button id="slotBtn">▦ +1 SLOT<small id="slotSub">extra shelf slot · 40 coins</small></button>
+  </div>
   <div class="actions">
     <button id="undo">↩ Undo</button>
-    <button id="restart">↻ Restart level</button>
+    <button id="restart">↻ Restart</button>
+    <button id="cabinetBtn">🫙 Cabinet</button>
     <button id="statsBtn">📊 Stats</button>
     <button id="shopBtn">🛒 Shop</button>
   </div>
+  <div id="cabinetPanel" hidden></div>
   <button id="dailyBtn">📅 Daily Jam</button>
   <button id="installBtn" hidden>📲 Install app</button>
   <p class="foot">Matching gems fill the jar. Other gems wait on the Jam Shelf.<br>Jam Shelf full with no match on top = jammed. Keys 1–5 tap, R restarts.<br>Pixel sprites via DogSprite templates (MIT).</p>
@@ -609,13 +845,36 @@
 <script>
 "use strict";
 const COLORS = {
-  R: { name: "Ruby",    icon: "●", bg: "#ff5d73", light: "#ffb3c1", dark: "#d63a52" },
-  B: { name: "Sapphire",   icon: "■", bg: "#4da3ff", light: "#b3d9ff", dark: "#2470d6" },
-  G: { name: "Emerald",  icon: "▲", bg: "#2ee6a8", light: "#a7f3d0", dark: "#0da678" },
-  Y: { name: "Topaz", icon: "◆", bg: "#ffd166", light: "#ffe9b3", dark: "#e0a81e" },
-  P: { name: "Amethyst", icon: "★", bg: "#b388ff", light: "#ddc9ff", dark: "#7c4dff" },
+  R: { name: "Ruby",    icon: "♥", bg: "#FF304F", light: "#ff8fa3", dark: "#c40f35" },
+  B: { name: "Sapphire",   icon: "◆", bg: "#168BFF", light: "#8fd4ff", dark: "#0b5fc4" },
+  G: { name: "Emerald",  icon: "■", bg: "#24DF72", light: "#9dffc4", dark: "#0da35c" },
+  Y: { name: "Topaz", icon: "★", bg: "#FFD52B", light: "#fff3a6", dark: "#e89b00" },
+  P: { name: "Amethyst", icon: "◆", bg: "#C568FF", light: "#ecc9ff", dark: "#8b3fd9" },
   W: { name: "Rainbow Jam", icon: "✦", bg: "#ffffff", light: "#ffffff", dark: "#ffd166" }
 };
+const GEM_NOTES = { R: 523.25, B: 587.33, G: 659.25, Y: 783.99, P: 880.0, W: 1046.5 };
+const GEM_SHAPES = {
+  R: '<path d="M50 90 C18 65 3 47 3 28 C3 11 16 2 29 2 C40 2 47 9 50 17 C53 9 60 2 71 2 C84 2 97 11 97 28 C97 47 82 65 50 90 Z"/>',
+  B: '<path d="M50 1 C59 18 89 44 89 67 C89 85 72 98 50 98 C28 98 11 85 11 67 C11 44 41 18 50 1 Z"/>',
+  G: '<rect x="6" y="6" width="88" height="88" rx="22"/>',
+  Y: '<polygon points="50,1 63,32 98,35 70,57 81,92 50,71 19,92 30,57 2,35 37,32"/>',
+  P: '<polygon points="50,1 98,50 50,99 2,50"/>',
+  W: '<circle cx="50" cy="52" r="43"/>'
+};
+function gemHTML(k) {
+  return '<span class="gem c-' + k + '" aria-hidden="true">' +
+    '<svg viewBox="0 0 100 100" preserveAspectRatio="none"><g fill="url(#gg-' + k + ')" stroke="rgba(53,22,52,.45)" stroke-width="2.5">' +
+    GEM_SHAPES[k] + '</g>' +
+    '<polygon points="50,4 96,50 50,96 54,50" fill="rgba(0,0,0,.14)"/>' +
+    '<polygon points="50,4 4,50 50,96 46,50" fill="rgba(255,255,255,.16)"/>' +
+    '<ellipse cx="31" cy="24" rx="14" ry="7" fill="rgba(255,255,255,.75)" transform="rotate(-24 31 24)"/></svg>' +
+    (k === "W" ? '<span class="crown"></span>' : "") +
+    '<span class="eye l"></span><span class="eye r"></span><span class="mouth"></span>' +
+    '<span class="blush l"></span><span class="blush r"></span></span>';
+}
+let refMode = new URLSearchParams(location.search).get("ref") === "1";
+function displayStreak() { return refMode ? 4 : meta.streak; }
+function xrayRevealed() { return displayStreak() >= 3 || (state && state.xray); }
 const SPRITES = {"R": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAADC0lEQVR4Ae3BoWucdwDG8e/7cEQFtsIFXnEyInEnaibKSNttJhWtm5koTEzMTGZUlZS5iInABhVxoSKic7s2qQqMsJwaYzt5jFccNCIy8O4v2K/i5Xgve57Pp+J/brg+aulgXNeUTJuGksX1vGKFibAmwpoIayKsibAmwpoIawNuueH6qKVgtPWYkuHVOc5EWBNhTYQ1EdZEWBNhTYS1ip4N10ctHYzrmmWaNg3LtLieV/RIhDUR1kRYE2FNhDUR1kRYq1iy4fqopWC09ZiS4dU5fZo2DX1aXM8rlkiENRHWRFgTYU2ENRHWRFir6NlwfdRSMK5rSqZNQ8nbl8/o4v7T5yzT4npe0SMR1kRYE2FNhDUR1kRYE2GtYsn2d8ctBQdnC7p4+/IZfbr/9DldLK7nFT0SYU2ENRHWRFgTYU2ENRHWBnS0vztuKdi784CS0/odJTtbN/Tp9dEhJeO6pmQyu6hYYSKsibAmwpoIayKsibAmwtqAJXvx/g1lA0oOzhaUHVLy6KtvKHl9dEjJ6Z8DSqZNw20mwpoIayKsibAmwpoIayKsVXS0vztuWaJXzT26uNxeY5k+O39HybRpKFlczyt6JMKaCGsirImwJsKaCGsirA1YccOrc0p+/eRTutg4OcaZCGsirImwJsKaCGsirImwNmDF/fTbESV///MDJT/+8TslXz76mC6+5ltKvtv7mZLJbE6fRFgTYU2ENRHWRFgTYU2EtQEr7snnh5R9RMnl9hcs11+U7GzdUDKZ0SsR1kRYE2FNhDUR1kRYE2Gt4gP2d8ctBXt3HlDy4v0bSl419yi53F7jNts4OaZkXNeUTGYXFUskwpoIayKsibAmwpoIayKsDfiA73+ZVhScbg5aCna2KLrcXmOZNk6Oif8mwpoIayKsibAmwpoIayKsVfRsf3fcUnBwtqCLcV1TsrN1Q8nB2YIuxnVNyWR2UdEjEdZEWBNhTYQ1EdZEWBNhrWLFPdy829LBZHZR0cHDzbstHUxmFxUrTIQ1EdZEWBNhTYQ1EdZEWPsXqtGO6mM2Zt4AAAAASUVORK5CYII=", "B": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAADFklEQVR4Ae3BsWvcZQDG8e/7cGOGDhk6JMTBQbcTLkOHgIgUTDBgoYNDBLtVuASdHNxcnKKXGzI4BKKzDhkCJeBwg6AH3iBckA5Jk6FIBofbf/4Hb4cfxyV5ns+nMGfdXr+h4pcXz2njyeND2ljdO6CNq8EuNZPxsHCLibAmwpoIayKsibAmwpoIa4UF6/b6DRWrewcs0ltrf1Iz+uonaibjYeEWE2FNhDUR1kRYE2FNhDUR1jrccYOtKTWzsxFt/Mh73GcirImwJsKaCGsirImwJsJahwV7+nBEzadbU2pmZyPaODk+pGZ63qFm8nJcuMNEWBNhTYQ1EdZEWBNhTYS1Drfc7GxEzQfPvqWNL99fxpkIayKsibAmwpoIayKsibDW4Y7749ULamZnI2pOjg9xJsKaCGsirImwJsKaCGsirBXmrNvrN7Tw9OGImo8/e07NyfEhNb+dd6i5efCINibjYeEWE2FNhDUR1kRYE2FNhDUR1gpvsL253dDC2tffsEgXl+u0sfTPX7QxPT2iZjIeFhZIhDUR1kRYE2FNhDUR1kRY62xvbjdU/PDzd9R8//eMmumzL6i5efCINjb2d5in6ekR87S8tNJQcTO7LsyRCGsirImwJsKaCGsirImwVniD7c3thopX/65Rs/zf79RMXr+mZuWdT6hZ3TugZrA1pebJ40Pm6fr8V2puZteFBRJhTYQ1EdZEWBNhTYQ1EdYKLX34dq+h4uzluNBCt9dvqFjdO6DmarDLIk3Gw8ItJsKaCGsirImwJsKaCGsirBUWrNvrN1Rs7O9Qc3G5zm12NdilZjIeFhZIhDUR1kRYE2FNhDUR1kRYK8xZt9dvqNjY36Hm4nKdu+xqsEsbk/GwMEcirImwJsKaCGsirImwJsJaoaVur99Qsbp3wCJdDXa5zybjYaEFEdZEWBNhTYQ1EdZEWBNhrTBn3V6/oeLdjz6njenpEffZZDwszJEIayKsibAmwpoIayKsibBWWLDlpZWGObqZXRdaWF5aaZijm9l1YYFEWBNhTYQ1EdZEWBNhTYS1/wEoLZlxUPYzuAAAAABJRU5ErkJggg==", "G": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAADV0lEQVR4Ae3BsYvWBRzH8ffvw0Pc4PAMEhcJ3WASFHGCU9FwRxId9QyBw0k5CA0OUkIHUkZDCgeFj9DgcOBgQmNwhiB3eIVDy0FCJlJHIFzi8AzP8AwOwtN/8F0eHn6PfD6vV8NzrrfSG1O4cmOdSXz+8Xkqm7c2G55jIqyJsCbCmghrIqyJsCbCWsOM6630xhSu3Fin0r8/YpoerV+ksnlrs2GGibAmwpoIayKsibAmwpoIaw0t6630xhReOX+Bafr9x5NMU3enS2V7b7ehRSKsibAmwpoIayKsibAmwlqHGXfujQNMYrR9l8qnx9eYxMb8USqP/rtIaY9WibAmwpoIayKsibAmwpoIaw1T1lvpjSlcubFOpX9/ROWnlY+o3Ln2NZNYPv0tlYXVOSbR3elS2d7bbZgiEdZEWBNhTYQ1EdZEWBNhraFlvZXemMLjlx9QuXZ8jTad3vqOSnenS2V7b7ehRSKsibAmwpoIayKsibAmwlqHlm3e2mwoXPpgcUyLbl6/SqX7sEtluDSktEerRFgTYU2ENRHWRFgTYU2EtYYZt3js7JjCifm7VD48dYbKzetXqew87FAZLg2pXJufo3L6yVMquxt7DVMkwpoIayKsibAmwpoIayKsNbRs8djZMYV3Ln/CJH47/C/T9PrVI1S2+j0qd851qSz3h1QGo/2GCYiwJsKaCGsirImwJsKaCGsdZtxgq0PlrzN/M4kXvrnAJP6htrA6xywTYU2ENRHWRFgTYU2ENRHWOrTsxPxdKqvnzlB7k8qzx+uUPnuLSTx98DalP3+gstwfUhmM9humSIQ1EdZEWBNhTYQ1EdZEWOvQsq9+uddQOXVyTGH46lEqt9dWmKYXv/yeyuVVZpoIayKsibAmwpoIayKsibDWYcb9/NKIyhK1x0e+oLKwOkfl2R/vU7n35AmV5T6lwWi/oUUirImwJsKaCGsirImwJsJah+fc7bX3KG1sMU0Lq3NUdjf2GmaYCGsirImwJsKaCGsirImw1tCydw8fG1O4vPqUSSz3h1QW5+epLL32jEn0fx1QGYz2G1okwpoIayKsibAmwpoIayKsNcy4gwcOjZnAYLTfMIGDBw6NmcBgtN8ww0RYE2FNhDUR1kRYE2FNhLX/AeVZolAmPRkDAAAAAElFTkSuQmCC", "Y": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAC0UlEQVR4Ae3BsWvUBxzG4c+9/IajdBSnLgVDsyTEVjI0ixG7RSi0UXRwELoUOkSaJeAkVzLZQqEOgkMGg8XN9dDN6QyEQBB6tJCCk3/ADReuf0G/y3Hc73zf5+nQcr2ttQmF2wfPqBzevUPl9sEzKod371DZ661T+ea7Iyr94aDDHImwJsKaCGsirImwJsKaCGsNC+7zf3+jstdbp3Ly600qNy5TOnnxhlqXNhNhTYQ1EdZEWBNhTYQ1EdYa5qy3tTahsL2/SuUvRlRGpxuUVr6idPI7HzMR1kRYE2FNhDUR1kRYE2GtYcGNTjeYqZWfqLw8eMwiE2FNhDUR1kRYE2FNhDUR1hoW3LV7D6m8evqAaVy795DKztULLDIR1kRYE2FNhDUR1kRYE2GtoeVGz4+ovHr6gFnauXqBj5kIayKsibAmwpoIayKsibAmwpoIayKsibAmwpoIayKsibDWsODu7z2h8uiXH6i8PHhM5fW7hsrm8phFJsKaCGsirImwJsKaCGsirDW0XPfWl1T+uEVp6fwtlZXeOpU9aicv3lB5/a6hzURYE2FNhDUR1kRYE2FNhLWGlhs9P6Ky8v3XTON494zpfEbtA20mwpoIayKsibAmwpoIayKsNbTcpzt/UvmH2vj9PpVPHl1kGqPTDUp7T2gzEdZEWBNhTYQ1EdZEWBNhraHlxu/3mcbSeZeZ+uItlc3lMZX+kLkSYU2ENRHWRFgTYU2ENRHWOsxYb2ttQmF7f5XK0nmXRXa8e0bl578/UOkPBx1mSIQ1EdZEWBNhTYQ1EdZEWGuYs6XzLrN0vHtG/D8R1kRYE2FNhDUR1kRYE2Gtw5z1ttYmFLb3V5nGj9+eUtlcHlO5cXnMNO4fdqn0h4MOcyTCmghrIqyJsCbCmghrIqx1aLnrl65MmEJ/OOgwheuXrkyYQn846NBiIqyJsCbCmghrIqyJsCbC2n8253Sc9cxQcgAAAABJRU5ErkJggg==", "P": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAADUklEQVR4Ae3BsWuUdwDG8e/7cJRSMr5IKNcUQihZKlJOC0XESnToYHHo0NHBwVGJm3bqGCqurRRxcSwNaKEcDSgIlaA3BgmC9pB3uMHhKh1K3/4Hvw4vL5f0eT6fikOuXhq29Gg2n1b8j4mwJsKaCGsirImwJsKaCGsVB1y9NGwpuHK6poudvQElk6ahZDafVhxiIqyJsCbCmghrIqyJsCbCWsWC1UvDloIrp2tKdvYG9GnSNHQxm08rDjAR1kRYE2FNhDUR1kRYE2FtwAG3szeg5Psnd+nixMo5nImwJsKaCGsirImwJsKaCGsDFuzipbOUXL5xjZITK+fo4rcfb1By/c59SrYfbFccYiKsibAmwpoIayKsibAmwtqAQ+7Jq1/pYj5+hDMR1kRYE2FNhDUR1kRYE2Gtomf10rClg4uXzlJy+cY1SubjR5Rcv3OfkscPn9LFbD6tOMBEWBNhTYQ1EdZEWBNhTYS1iv+wsTZq6eDz9b9ZpKMnn9HFrdvH6WLSNJTM5tOKgo21UUsH4/3digIR1kRYE2FNhDUR1kRYE2FtsLE2ain47uu/6OLqvXcpmTQNJcP1C5R8tfyIPk2ahpLh+gWKmp8o2VgbtRRsrdZ0scmopUCENRHWRFgTYU2ENRHWRFgb0NE/vw8pm9HFypGXlBw9+YySD//8mJIzN99wmG2+mNGFCGsirImwJsKaCGsirImwNhjv71YUXL03ainYWqVoa7WmZJN+nbn5hkU6trxMydZqTcnmixldjPd3KwpEWBNhTYQ1EdZEWBNhTYS1io421kYtBVurNV18M3iHkk/1ipKjJ5/Rpx8efknJ2+ev6dN4f7eiAxHWRFgTYU2ENRHWRFgTYa2iZxtro5YOtlZrSv448wtd3Lp9nC7e++h9St4+f00X4/3dih6JsCbCmghrIqyJsCbCmghrFQt2/ovzLQWXTv1MycVvP6BkuH6BkpUjLyl5/PApXXx26hNKth9sVyyQCGsirImwJsKaCGsirImwVtGzemnYUnDldE0XO3sDSiZNQxfHlpfp06RpKJnNpxU9EmFNhDUR1kRYE2FNhDUR1ioWrF4atvRoNp9WdFAvDVt6NJtPKxZIhDUR1kRYE2FNhDUR1kRY+xeP3KUksO7quQAAAABJRU5ErkJggg=="};
 // LEVELS-JSON-START
 const LEVELS = [{"buffer": 5, "order": ["R", "B"], "columns": [["R", "R"], ["B", "B"], ["R", "B"]]}, {"buffer": 5, "order": ["R", "B", "G"], "columns": [["R", "B", "R"], ["B", "G", "B"], ["G", "R", "G"]]}, {"buffer": 4, "order": ["B", "G", "R", "Y"], "columns": [["B", "G", "B"], ["G", "R", "G"], ["R", "Y", "R"], ["Y", "B", "Y"]]}, {"buffer": 4, "order": ["R", "G", "B", "Y"], "columns": [["R", "G", "R", "G"], ["G", "B", "G", "B"], ["B", "Y", "B", "Y"], ["Y", "R", "Y", "R"]]}, {"buffer": 4, "order": ["Y", "B", "P", "R", "G"], "columns": [["Y", "B", "Y"], ["B", "P", "B"], ["P", "R", "P"], ["R", "G", "R"], ["G", "Y", "G"]]}, {"buffer": 4, "order": ["G", "R", "B", "Y"], "columns": [["R", "G", "G", "G"], ["R", "R", "Y", "R"], ["B", "B", "Y", "Y"], ["G", "B", "Y", "B"]]}, {"buffer": 4, "order": ["B", "R", "G", "Y"], "columns": [["Y", "R", "B", "R"], ["R", "B", "B", "G"], ["Y", "B", "G", "G"], ["Y", "R", "G", "Y"]]}, {"buffer": 4, "order": ["G", "Y", "R", "B"], "columns": [["G", "G", "R", "B"], ["B", "G", "B", "Y"], ["G", "Y", "R", "R"], ["Y", "B", "R", "Y"]]}, {"buffer": 4, "order": ["Y", "B", "G", "R"], "columns": [["R", "Y", "B", "G"], ["Y", "B", "R", "B"], ["G", "G", "R", "G"], ["R", "Y", "Y", "B"]]}, {"buffer": 4, "order": ["G", "B", "Y", "R"], "columns": [["R", "G", "G", "Y"], ["B", "B", "B", "G"], ["Y", "B", "Y", "R"], ["G", "R", "Y", "R"]]}, {"buffer": 4, "order": ["Y", "G", "P", "R", "B"], "columns": [["B", "G", "R", "Y"], ["G", "G", "B", "B"], ["P", "P", "P", "P"], ["Y", "Y", "R", "R"], ["R", "Y", "B", "G"]]}, {"buffer": 4, "order": ["B", "P", "G", "Y", "R"], "columns": [["R", "B", "B", "B"], ["B", "P", "P", "P"], ["G", "G", "G", "R"], ["Y", "Y", "R", "Y"], ["P", "R", "Y", "G"]]}, {"buffer": 4, "order": ["P", "R", "B", "G", "Y"], "columns": [["P", "P", "G", "P"], ["R", "B", "R", "G"], ["Y", "B", "B", "G"], ["R", "R", "B", "G"], ["Y", "P", "Y", "Y"]]}, {"buffer": 4, "order": ["G", "P", "R", "Y", "B"], "columns": [["P", "P", "G", "G"], ["G", "P", "R", "P"], ["B", "R", "G", "Y"], ["R", "Y", "B", "Y"], ["R", "B", "Y", "B"]]}, {"buffer": 4, "order": ["B", "Y", "R", "G", "P"], "columns": [["B", "R", "B", "Y"], ["Y", "G", "P", "B"], ["B", "Y", "R", "G"], ["G", "Y", "R", "R"], ["G", "P", "P", "P"]]}, {"buffer": 4, "order": ["P", "R", "G", "B", "Y"], "columns": [["P", "P", "P", "G", "P"], ["G", "R", "G", "B", "B"], ["R", "R", "Y", "B", "Y"], ["P", "R", "R", "G", "B"], ["B", "G", "Y", "Y", "Y"]]}, {"buffer": 4, "order": ["Y", "G", "R", "P", "B"], "columns": [["P", "Y", "G", "Y", "Y"], ["B", "G", "G", "P", "G"], ["Y", "R", "B", "R", "R"], ["G", "R", "P", "P", "B"], ["R", "Y", "B", "B", "P"]]}, {"buffer": 4, "order": ["Y", "P", "R", "G", "B"], "columns": [["Y", "Y", "R", "Y", "Y"], ["R", "P", "B", "Y", "P"], ["R", "P", "P", "B", "R"], ["R", "G", "G", "G", "G"], ["P", "B", "B", "G", "B"]]}, {"buffer": 4, "order": ["Y", "B", "R", "P", "G"], "columns": [["R", "Y", "Y", "B", "Y"], ["Y", "R", "G", "B", "B"], ["G", "G", "R", "R", "R"], ["P", "P", "P", "P", "G"], ["P", "Y", "B", "B", "G"]]}, {"buffer": 4, "order": ["Y", "B", "R", "G", "P"], "columns": [["B", "Y", "Y", "P", "Y"], ["Y", "B", "B", "B", "B"], ["Y", "G", "R", "G", "R"], ["R", "G", "R", "R", "G"], ["P", "P", "P", "G", "P"]]}, {"buffer": 4, "order": ["Y", "P", "G", "B", "R"], "columns": [["Y", "Y", "P", "Y", "Y"], ["B", "Y", "R", "R", "R"], ["G", "B", "B", "R", "B"], ["P", "G", "P", "G", "P"], ["G", "P", "B", "G", "R"]]}, {"buffer": 4, "order": ["B", "Y", "P", "G", "R"], "columns": [["P", "B", "B", "B", "Y"], ["Y", "G", "B", "P", "Y"], ["G", "R", "P", "R", "P"], ["G", "R", "G", "R", "G"], ["P", "B", "Y", "Y", "R"]]}, {"buffer": 4, "order": ["B", "Y", "G", "P", "R"], "columns": [["B", "B", "R", "R", "P"], ["Y", "R", "Y", "G", "G"], ["P", "Y", "B", "B", "R"], ["B", "Y", "P", "G", "P"], ["Y", "P", "G", "G", "R"]]}, {"buffer": 4, "order": ["Y", "P", "G", "R", "B"], "columns": [["Y", "P", "R", "P", "B"], ["Y", "Y", "G", "Y", "B"], ["R", "G", "B", "G", "G"], ["P", "P", "G", "R", "R"], ["Y", "P", "B", "R", "B"]]}, {"buffer": 4, "order": ["B", "R", "Y", "G", "P"], "columns": [["R", "Y", "R", "R", "G"], ["B", "B", "G", "B", "R"], ["B", "Y", "B", "Y", "P"], ["G", "R", "G", "Y", "Y"], ["P", "G", "P", "P", "P"]]}, {"buffer": 4, "order": ["P", "G", "Y", "R", "B"], "columns": [["P", "Y", "G", "B", "P", "P"], ["P", "P", "G", "G", "G", "G"], ["Y", "P", "G", "R", "B", "R"], ["B", "Y", "R", "R", "R", "B"], ["Y", "Y", "B", "Y", "R", "B"]]}, {"buffer": 4, "order": ["P", "B", "Y", "R", "G"], "columns": [["G", "Y", "R", "P", "P", "P"], ["P", "B", "B", "B", "B", "R"], ["Y", "Y", "Y", "Y", "Y", "G"], ["P", "P", "G", "R", "R", "R"], ["B", "B", "R", "G", "G", "G"]]}, {"buffer": 4, "order": ["B", "P", "G", "R", "Y"], "columns": [["B", "P", "B", "B", "B", "Y"], ["G", "G", "P", "R", "P", "P"], ["G", "Y", "R", "G", "G", "R"], ["B", "B", "R", "G", "Y", "Y"], ["P", "P", "R", "R", "Y", "Y"]]}, {"buffer": 4, "order": ["Y", "B", "R", "P", "G"], "columns": [["B", "R", "Y", "Y", "G", "B"], ["Y", "Y", "Y", "R", "B", "B"], ["B", "Y", "B", "R", "R", "R"], ["P", "P", "P", "P", "G", "P"], ["P", "G", "R", "G", "G", "G"]]}, {"buffer": 4, "order": ["G", "B", "R", "Y", "P"], "columns": [["B", "Y", "P", "P", "P", "Y"], ["B", "B", "G", "Y", "R", "R"], ["G", "R", "B", "G", "G", "Y"], ["R", "Y", "B", "R", "Y", "R"], ["G", "G", "P", "B", "P", "P"]]}, {"buffer": 4, "order": ["P", "R", "Y", "G", "B"], "columns": [["R", "P", "R", "R", "P", "G"], ["P", "R", "Y", "B", "Y", "R"], ["R", "P", "Y", "G", "Y", "B"], ["P", "B", "Y", "G", "G", "G"], ["P", "W", "G", "B", "B", "B"]]}, {"buffer": 4, "order": ["R", "B", "P", "Y", "G"], "columns": [["B", "R", "W", "B", "R", "R"], ["R", "R", "R", "P", "P", "G"], ["Y", "G", "G", "P", "P", "Y"], ["P", "Y", "Y", "Y", "Y", "G"], ["P", "G", "B", "B", "B", "G"]]}, {"buffer": 4, "order": ["B", "P", "Y", "G", "R"], "columns": [["B", "B", "B", "P", "B", "R"], ["P", "B", "P", "Y", "Y", "Y"], ["P", "Y", "R", "G", "Y", "Y"], ["B", "P", "G", "P", "G", "W"], ["R", "G", "G", "R", "R", "R"]]}, {"buffer": 4, "order": ["Y", "B", "P", "G", "R"], "columns": [["Y", "Y", "B", "Y", "B", "P"], ["P", "B", "G", "B", "P", "G"], ["Y", "B", "R", "P", "G", "P"], ["B", "P", "W", "Y", "G", "R"], ["R", "G", "G", "R", "R", "R"]]}, {"buffer": 4, "order": ["R", "Y", "G", "P", "B"], "columns": [["G", "Y", "R", "R", "P", "R"], ["Y", "Y", "P", "G", "Y", "W"], ["Y", "B", "G", "G", "P", "B"], ["R", "Y", "R", "R", "P", "G"], ["G", "P", "B", "B", "P", "B"]]}, {"buffer": 4, "order": ["B", "Y", "P", "G", "R"], "columns": [["R", "G", "B", "Y", "Y", "R"], ["B", "B", "P", "Y", "Y", "W"], ["G", "P", "P", "P", "P", "P"], ["R", "R", "G", "G", "G", "R"], ["Y", "B", "B", "Y", "B", "R"]]}, {"buffer": 4, "order": ["Y", "R", "G", "P", "B"], "columns": [["R", "R", "Y", "Y", "R", "R"], ["Y", "Y", "R", "R", "P", "G"], ["G", "Y", "W", "B", "P", "G"], ["G", "B", "P", "P", "B", "P"], ["G", "Y", "P", "B", "B", "B"]]}, {"buffer": 4, "order": ["G", "Y", "B", "P", "R"], "columns": [["B", "G", "P", "G", "Y", "R"], ["Y", "R", "G", "G", "G", "R"], ["Y", "Y", "R", "B", "B", "R"], ["W", "B", "P", "P", "P", "R"], ["G", "P", "Y", "B", "B", "P"]]}, {"buffer": 4, "order": ["G", "B", "Y", "P", "R"], "columns": [["G", "Y", "G", "B", "P", "R"], ["G", "B", "B", "Y", "G", "Y"], ["G", "B", "B", "Y", "B", "R"], ["P", "R", "P", "R", "P", "P"], ["G", "Y", "R", "W", "P", "R"]]}, {"buffer": 4, "order": ["P", "R", "G", "B", "Y"], "columns": [["P", "P", "P", "R", "B", "G"], ["R", "R", "Y", "R", "G", "Y"], ["B", "R", "B", "G", "B", "B"], ["R", "P", "P", "P", "Y", "B"], ["G", "W", "G", "Y", "Y", "Y"]]}, {"buffer": 4, "order": ["G", "P", "R", "Y", "B"], "columns": [["G", "R", "W", "P", "G", "P", "G"], ["G", "G", "R", "P", "P", "R", "R"], ["Y", "B", "P", "R", "Y", "R", "R"], ["B", "Y", "B", "Y", "Y", "Y", "Y"], ["G", "P", "P", "B", "B", "B", "B"]]}, {"buffer": 4, "order": ["Y", "G", "R", "P", "B"], "columns": [["Y", "Y", "G", "P", "Y", "G", "R"], ["Y", "Y", "R", "R", "G", "P", "B"], ["G", "R", "B", "R", "R", "P", "P"], ["B", "P", "B", "P", "P", "B", "B"], ["G", "Y", "W", "G", "R", "G", "B"]]}, {"buffer": 4, "order": ["B", "G", "R", "P", "Y"], "columns": [["P", "B", "B", "B", "G", "G", "R"], ["B", "B", "B", "B", "G", "G", "R"], ["G", "G", "R", "R", "R", "R", "P"], ["Y", "R", "G", "P", "Y", "P", "Y"], ["Y", "P", "P", "Y", "P", "Y", "W"]]}, {"buffer": 4, "order": ["R", "Y", "G", "B", "P"], "columns": [["Y", "R", "R", "Y", "G", "R", "R"], ["R", "Y", "R", "G", "Y", "G", "P"], ["R", "G", "B", "G", "B", "W", "P"], ["Y", "G", "B", "B", "P", "P", "B"], ["Y", "B", "B", "Y", "P", "P", "P"]]}, {"buffer": 4, "order": ["P", "R", "Y", "B", "G"], "columns": [["Y", "P", "P", "P", "P", "B", "Y"], ["P", "R", "B", "R", "B", "R", "Y"], ["R", "Y", "Y", "B", "G", "G", "B"], ["R", "R", "P", "P", "Y", "R", "Y"], ["G", "B", "G", "B", "G", "W", "G"]]}, {"buffer": 4, "order": ["R", "G", "Y", "B", "P"], "columns": [["R", "R", "G", "R", "R", "B", "P"], ["R", "G", "Y", "R", "G", "P", "P"], ["G", "G", "B", "G", "Y", "Y", "Y"], ["G", "R", "Y", "Y", "B", "Y", "P"], ["B", "B", "B", "W", "P", "P", "P"]]}, {"buffer": 4, "order": ["B", "R", "P", "Y", "G"], "columns": [["P", "R", "B", "B", "R", "Y", "G"], ["B", "B", "G", "R", "P", "W", "G"], ["B", "B", "R", "R", "R", "P", "P"], ["G", "Y", "Y", "Y", "G", "Y", "G"], ["R", "B", "P", "Y", "P", "G", "Y"]]}, {"buffer": 4, "order": ["P", "G", "Y", "R", "B"], "columns": [["R", "P", "P", "W", "P", "P", "G"], ["Y", "G", "G", "G", "G", "G", "R"], ["Y", "P", "B", "Y", "Y", "R", "Y"], ["R", "Y", "Y", "B", "B", "R", "R"], ["G", "P", "R", "B", "B", "B", "B"]]}, {"buffer": 4, "order": ["B", "R", "Y", "G", "P"], "columns": [["B", "Y", "Y", "B", "B", "B", "P"], ["B", "R", "R", "B", "R", "Y", "P"], ["R", "R", "R", "Y", "R", "P", "P"], ["Y", "Y", "G", "P", "G", "W", "P"], ["B", "G", "G", "G", "G", "Y", "G"]]}, {"buffer": 4, "order": ["B", "R", "G", "P", "Y"], "columns": [["P", "B", "R", "B", "B", "R", "G"], ["B", "R", "B", "G", "G", "R", "R"], ["B", "R", "B", "P", "G", "P", "Y"], ["G", "R", "P", "Y", "P", "P", "Y"], ["P", "G", "G", "Y", "W", "Y", "Y"]]}, {"buffer": 4, "order": ["R", "G", "P", "Y", "B"], "columns": [["R", "R", "W", "R", "B", "R", "R"], ["P", "G", "G", "G", "G", "G", "B"], ["G", "R", "Y", "P", "Y", "P", "P"], ["R", "P", "P", "W", "B", "B", "Y"], ["P", "Y", "Y", "Y", "B", "B", "B"]]}, {"buffer": 4, "order": ["Y", "R", "G", "B", "P"], "columns": [["R", "Y", "R", "Y", "Y", "R", "P"], ["Y", "R", "Y", "G", "R", "B", "R"], ["G", "B", "W", "P", "G", "G", "W"], ["Y", "Y", "G", "R", "P", "B", "B"], ["G", "B", "B", "B", "P", "P", "P"]]}, {"buffer": 4, "order": ["G", "Y", "R", "P", "B"], "columns": [["G", "G", "R", "Y", "Y", "R", "R"], ["G", "G", "Y", "P", "Y", "Y", "B"], ["B", "P", "P", "R", "R", "R", "B"], ["W", "Y", "B", "P", "B", "P", "B"], ["Y", "W", "G", "G", "P", "P", "B"]]}, {"buffer": 4, "order": ["P", "R", "B", "G", "Y"], "columns": [["P", "B", "R", "R", "R", "P", "P"], ["P", "W", "B", "R", "Y", "G", "G"], ["P", "P", "R", "Y", "B", "B", "B"], ["P", "G", "B", "Y", "B", "G", "Y"], ["W", "R", "G", "G", "Y", "Y", "Y"]]}, {"buffer": 4, "order": ["G", "B", "P", "Y", "R"], "columns": [["G", "P", "B", "G", "B", "W", "R"], ["G", "G", "B", "B", "B", "Y", "R"], ["G", "P", "P", "P", "W", "R", "Y"], ["G", "B", "Y", "G", "Y", "Y", "Y"], ["B", "R", "Y", "R", "P", "R", "R"]]}, {"buffer": 3, "order": ["G", "P", "Y", "B", "R"], "columns": [["G", "G", "G", "W", "W", "G", "P"], ["P", "P", "P", "Y", "P", "P", "B"], ["Y", "P", "R", "Y", "Y", "R", "Y"], ["G", "G", "Y", "B", "B", "B", "B"], ["B", "R", "B", "R", "R", "R", "R"]]}, {"buffer": 3, "order": ["R", "Y", "G", "B", "P"], "columns": [["R", "Y", "G", "Y", "R", "R", "R"], ["W", "G", "Y", "Y", "Y", "P", "B"], ["R", "R", "B", "W", "G", "G", "P"], ["B", "B", "B", "P", "P", "B", "B"], ["Y", "G", "Y", "G", "P", "P", "P"]]}, {"buffer": 3, "order": ["Y", "G", "P", "R", "B"], "columns": [["R", "G", "Y", "Y", "W", "Y", "G"], ["Y", "G", "Y", "Y", "G", "P", "B"], ["R", "P", "R", "P", "P", "P", "W"], ["P", "G", "B", "R", "R", "R", "B"], ["G", "G", "P", "B", "B", "B", "B"]]}, {"buffer": 3, "order": ["B", "G", "R", "Y", "P"], "columns": [["B", "R", "G", "B", "B", "Y", "R"], ["B", "R", "W", "R", "G", "G", "G"], ["G", "B", "R", "Y", "P", "R", "R"], ["B", "B", "G", "Y", "P", "Y", "Y"], ["Y", "P", "Y", "P", "P", "W", "P"]]}, {"buffer": 3, "order": ["P", "Y", "G", "R", "B"], "columns": [["Y", "P", "P", "Y", "G", "R", "B"], ["Y", "P", "Y", "W", "B", "R", "Y"], ["G", "R", "G", "G", "G", "R", "R"], ["P", "P", "P", "W", "G", "R", "R"], ["P", "Y", "B", "B", "B", "B", "B"]]}];
@@ -650,7 +909,9 @@ function newState(i) {
     score: 0,
     streak: 0,
     over: false,
-    totals: t
+    totals: t,
+    xray: false,
+    slotBonus: false
   };
 }
 
@@ -746,7 +1007,8 @@ function showCoach() {
     phase: levelIndex < 30 ? "Sunrise Shelf" : "Crystal Deep",
     coach: EXPANSION_COACH[levelIndex] || null
   };
-  $("phaseText").textContent = "Level " + (levelIndex + 1) + " / " + LEVELS.length + " · " + ftue.phase;
+  $("phaseText").textContent = "LEVEL " + (levelIndex + 1);
+  $("phaseText").title = ftue.phase + " · Level " + (levelIndex + 1) + " of " + LEVELS.length;
   $("prevLevel").disabled = levelIndex === 0;
   $("nextLevel").disabled = levelIndex === LEVELS.length - 1;
   if (ftue.coach && !coachSeen.has(levelIndex)) {
@@ -781,13 +1043,13 @@ function logEvent(type, data) {
   saveStats();
 }
 function attemptBegin() {
-  if (attemptActive) return;
+  if (refMode || attemptActive) return;
   attemptActive = true; attemptStart = Date.now();
   levelStats(levelIndex).attempts++;
   logEvent("attempt_start", {});
 }
 function attemptEnd(result) {
-  if (!attemptActive) return;
+  if (refMode || !attemptActive) return;
   const ms = Date.now() - attemptStart;
   const ls = levelStats(levelIndex);
   ls.totalTimeMs += ms;
@@ -828,6 +1090,56 @@ let meta = JSON.parse(localStorage.getItem("bufferSortMeta") || "null") ||
 meta.coins = meta.coins ?? 100; meta.shields = meta.shields ?? 0;
 meta.removeAds = meta.removeAds ?? false; meta.winsSinceAd = meta.winsSinceAd ?? 0;
 meta.dailyDone = meta.dailyDone ?? ""; meta.dailyStreak = meta.dailyStreak ?? 0; meta.dailyLast = meta.dailyLast ?? "";
+meta.jarCounts = meta.jarCounts ?? {}; meta.cabinet = meta.cabinet ?? {}; meta.rainbowCount = meta.rainbowCount ?? 0;
+const CABINET = [
+  { id:"ruby-heart", name:"Ruby Heart Jam", gem:"R", desc:"Affectionate heart rubies, preserved at sunrise.", hint:"Complete a Ruby jar.", test:()=> (meta.jarCounts.R||0) >= 1 },
+  { id:"sapphire-dew", name:"Sapphire Dew Jam", gem:"B", desc:"Shy teardrop sapphires with morning-dew sparkle.", hint:"Complete a Sapphire jar.", test:()=> (meta.jarCounts.B||0) >= 1 },
+  { id:"emerald-garden", name:"Emerald Garden Jam", gem:"G", desc:"Confident garden emeralds, freshly picked.", hint:"Complete an Emerald jar.", test:()=> (meta.jarCounts.G||0) >= 1 },
+  { id:"topaz-sunshine", name:"Topaz Sunshine Jam", gem:"Y", desc:"Excitable star topaz bottled at golden hour.", hint:"Complete a Topaz jar.", test:()=> (meta.jarCounts.Y||0) >= 1 },
+  { id:"amethyst-dream", name:"Amethyst Dream Jam", gem:"P", desc:"Sleepy diamond amethysts for sweet dreams.", hint:"Complete an Amethyst jar.", test:()=> (meta.jarCounts.P||0) >= 1 },
+  { id:"rainbow", name:"Rainbow Jam", gem:"W", desc:"The crowned wild preserve. Sorts anywhere, tastes like everywhere.", hint:"Sort a Rainbow Jam gem (Crystal Deep).", test:()=> meta.rainbowCount >= 1 },
+  { id:"sunrise", name:"Sunrise Preserve", gem:"Y", desc:"The whole Sunrise Shelf, sealed in one jar.", hint:"Complete Level 30.", test:()=> completed.has(29) },
+  { id:"crystal-deep", name:"Crystal Deep Preserve", gem:"P", desc:"Bioluminescent preserves from the deep caverns.", hint:"Complete Level 60.", test:()=> completed.has(59) },
+  { id:"first-sort", name:"First Sort", gem:"R", desc:"Your very first sorted level.", hint:"Complete any level.", test:()=> completed.size >= 1 },
+  { id:"ten-levels", name:"Shelf Regular", gem:"G", desc:"Ten levels on the shelf and counting.", hint:"Complete 10 levels.", test:()=> completed.size >= 10 },
+  { id:"deep-diver", name:"Deep Diver", gem:"B", desc:"You reached the Crystal Deep.", hint:"Complete Level 31.", test:()=> completed.has(30) },
+  { id:"streak-3", name:"Jam Jar Keeper", gem:"Y", desc:"A 3-win streak earned the Jam Jar.", hint:"Reach a 3-win Jam Streak.", test:()=> meta.best >= 3 },
+  { id:"streak-5", name:"Double Sparkle", gem:"W", desc:"Five straight wins. Score doubled, jar glowed.", hint:"Reach a 5-win Jam Streak.", test:()=> meta.best >= 5 },
+  { id:"daily-1", name:"Daily Jammer", gem:"G", desc:"One Daily Jam, won fair and square.", hint:"Win a Daily Jam.", test:()=> meta.dailyStreak >= 1 },
+  { id:"ruby-x5", name:"Ruby Reserve", gem:"R", desc:"Five Ruby jars, cellared with love.", hint:"Complete 5 Ruby jars.", test:()=> (meta.jarCounts.R||0) >= 5 },
+  { id:"rainbow-x3", name:"Prism Pantry", gem:"W", desc:"Three Rainbow Jams in the pantry.", hint:"Sort 3 Rainbow Jam gems.", test:()=> meta.rainbowCount >= 3 }
+];
+function cabinetSync() {
+  let changed = false;
+  for (const item of CABINET) {
+    if (!meta.cabinet[item.id] && item.test()) { meta.cabinet[item.id] = todayKey(); changed = true; }
+  }
+  if (changed && !refMode) saveMeta();
+  return CABINET.filter(i => meta.cabinet[i.id]).length;
+}
+function renderCabinet(detailId) {
+  const panel = $("cabinetPanel");
+  const found = cabinetSync();
+  let html = "<h3>🫙 Jam Cabinet</h3><div class='cab-sub'>" + found + " / " + CABINET.length +
+    " preserves discovered — tap a jar to inspect it.</div><div class='cab-grid'>";
+  for (const item of CABINET) {
+    const got = !!meta.cabinet[item.id];
+    html += '<button class="cab-jar' + (got ? "" : " locked") + '" data-cab="' + item.id + '">' +
+      '<span class="mini-jar">' + gemHTML(item.gem) + "</span>" + (got ? item.name : "???") + "</button>";
+  }
+  html += "</div><div id='cabinetDetail'>";
+  const item = CABINET.find(i => i.id === detailId);
+  if (item) {
+    const got = !!meta.cabinet[item.id];
+    html += got
+      ? "<b>" + item.name + "</b><br>" + item.desc + "<br><small>Discovered " + meta.cabinet[item.id] + "</small>"
+      : "<b>Locked preserve</b><br>Hint: " + item.hint;
+  } else html += "Complete jars and levels to fill the cabinet. Locked jars show a hint when tapped.";
+  html += "</div>";
+  panel.innerHTML = html;
+  panel.querySelectorAll("[data-cab]").forEach(b =>
+    b.addEventListener("click", () => renderCabinet(b.dataset.cab)));
+}
 let dailyMode = false;
 function dailyLevelIndex() {
   const d = new Date(); const seed = d.getFullYear() * 372 + (d.getMonth() + 1) * 31 + d.getDate();
@@ -848,7 +1160,7 @@ function renderWallet() { renderDaily();
 }
 function saveMeta() { localStorage.setItem("bufferSortMeta", JSON.stringify(meta)); }
 function prismBonus() { return meta.streak >= 3 ? 1 : 0; }
-function effectiveBuffer() { return LEVELS[levelIndex].buffer + prismBonus(); }
+function effectiveBuffer() { return LEVELS[levelIndex].buffer + prismBonus() + (state && state.slotBonus ? 1 : 0); }
 function scoreMultiplier() { return meta.streak >= 5 ? 2 : 1; }
 function renderStreak() {
   const el = $("streakChip");
@@ -962,7 +1274,23 @@ function isJammed() {
   return !state.columns.some(col => col[0] === color || col[0] === "W");
 }
 
-function tap(colIndex) {
+function flyGem(k, fromRect, toEl) {
+  if (!fromRect || !toEl || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const t = toEl.getBoundingClientRect();
+  const el = document.createElement("div");
+  el.className = "fly-gem";
+  el.innerHTML = gemHTML(k);
+  el.style.left = fromRect.left + "px"; el.style.top = fromRect.top + "px";
+  el.style.width = fromRect.width + "px";
+  document.body.appendChild(el);
+  requestAnimationFrame(() => {
+    el.style.transform = "translate(" + (t.left + t.width/2 - fromRect.left - fromRect.width/2) + "px," +
+      (t.top + t.height/2 - fromRect.top - fromRect.height/2) + "px) scale(.55)";
+    el.style.opacity = ".35";
+  });
+  setTimeout(() => el.remove(), 300);
+}
+function tap(colIndex, fromEl) {
   if (!state || state.over) return;
   attemptBegin();
   if ($("coach").classList.contains("show")) dismissCoach();
@@ -978,6 +1306,7 @@ function tap(colIndex) {
   }
 
   history.push(JSON.stringify(state));
+  const fromRect = fromEl ? fromEl.getBoundingClientRect() : null;
   const boxBefore = state.boxIndex;
   col.shift();
   state.moves++;
@@ -986,7 +1315,8 @@ function tap(colIndex) {
     state.sorted++;
     state.streak++;
     state.score += 250 * scoreMultiplier();
-    beep(1180, 0.18, "triangle");
+    meta.rainbowCount++; if (!refMode) saveMeta();
+    beep(GEM_NOTES.W, 0.18, "triangle"); flyGem("W", fromRect, $("target"));
     burst(24);
     comboWord("RAINBOW JAM! ✦");
     setMood("party", "A Rainbow Jam! It sorts anywhere!", 1800);
@@ -997,12 +1327,18 @@ function tap(colIndex) {
     state.sorted++;
     state.streak++;
     state.score += (60 + state.streak * 20) * scoreMultiplier();
-    beep(620 + state.sorted * 18, 0.09, "sine");
+    beep(GEM_NOTES[piece] * (1 + Math.min(state.streak, 8) * 0.03), 0.16, "triangle");
+    flyGem(piece, fromRect, $("target"));
     $("target").classList.add("pop");
     setTimeout(() => $("target").classList.remove("pop"), 160);
     const cleared = advanceBoxes();
     floatCheck(cleared > 0 ? "+" + (cleared + 1) + " ✓" : "✓");
     if (state.boxIndex > boxBefore) {
+      const doneColor = level.order[boxBefore];
+      meta.jarCounts[doneColor] = (meta.jarCounts[doneColor] || 0) + 1;
+      if (!refMode) { saveMeta(); cabinetSync(); }
+      $("target").classList.add("jar-complete");
+      setTimeout(() => $("target").classList.remove("jar-complete"), 600);
       burst(30); setMood("party", say("party"), 1600);
       state.score += (300 + cleared * 120) * scoreMultiplier();
       comboWord(cleared >= 2 ? "PRISMATIC!" : "RADIANT!");
@@ -1021,7 +1357,7 @@ function tap(colIndex) {
   } else {
     state.buffer.push(piece);
     state.streak = 0;
-    beep(330, 0.08, "triangle", 0.08);
+    beep(262, 0.1, "triangle", 0.07); flyGem(piece, fromRect, $("buffer"));
     if (state.buffer.length >= effectiveBuffer() - 1) setMood("worried", say("worried"), 1600);
     else setMood("", say("buffer"), 900);
     setHint(COLORS[piece].name + " waits on the Jam Shelf. Find " + COLORS[currentColor()].name.toLowerCase() + ".");
@@ -1030,8 +1366,11 @@ function tap(colIndex) {
   if (state.boxIndex >= level.order.length) {
     state.over = true;
     attemptEnd("win");
-    completed.add(levelIndex);
-    localStorage.setItem("bufferSortDone", JSON.stringify([...completed]));
+    if (!refMode) {
+      completed.add(levelIndex);
+      localStorage.setItem("bufferSortDone", JSON.stringify([...completed]));
+      cabinetSync();
+    }
     render();
     burst(80);
     setMood("party", "LEVEL SORTED! 🎉", 3200);
@@ -1053,6 +1392,8 @@ function tap(colIndex) {
     }
     state.over = true;
     render();
+    $("columns").classList.add("board-wobble");
+    setTimeout(() => $("columns").classList.remove("board-wobble"), 350);
     setMood("sad", say("sad"), 3200);
     showOverlay(false);
     beep(196, 0.25, "sawtooth", 0.07);
@@ -1143,21 +1484,33 @@ function render() {
   $("undo").disabled = history.length === 0;
 
   markActiveMascot();
-  // Target box
+  document.body.classList.toggle("chapter-deep", levelIndex >= 30);
+  $("streakNum").textContent = displayStreak();
+  // Power buttons state
+  const xrayOn = xrayRevealed();
+  $("xrayBtn").disabled = xrayOn || meta.coins < 30;
+  $("xraySub").textContent = xrayOn
+    ? (displayStreak() >= 3 ? "active — streak X-Ray" : "active this level")
+    : "reveal deeper gems · 30 coins (have " + meta.coins + ")";
+  $("slotBtn").disabled = !!(state && state.slotBonus) || meta.coins < 40;
+  $("slotSub").textContent = state && state.slotBonus
+    ? "active this level" : "extra shelf slot · 40 coins (have " + meta.coins + ")";
+  // Target jar
   if (state.boxIndex < level.order.length) {
-    document.body.style.background =
-      "radial-gradient(85% 60% at 50% 0%, " + COLORS[currentColor()].bg + "66 0%, transparent 62%)," +
-      "linear-gradient(180deg,#6fc7ff 0%,#a8b8ff 38%,#ffb3e2 74%,#ffe3a3 100%)";
     const c = COLORS[currentColor()];
-    $("target").style.background = glossy(currentColor());
-    $("targetIcon").textContent = c.icon;
-    $("targetNeed").textContent = c.name + " × " + state.remaining;
-    $("targetLabel").textContent = "👇 Tap the " + c.name + " gems";
+    const total = state.totals[currentColor()] || state.remaining;
+    const collected = Math.max(0, total - state.remaining);
+    $("jarGems").innerHTML = gemHTML(currentColor()).repeat(Math.min(collected, 9));
+    $("targetIcon").innerHTML = gemHTML(currentColor());
+    $("targetNeed").textContent = collected + "/" + total;
+    $("targetLabel").textContent = "Tap the " + c.name + " gems";
+    const keeper = $("keeperImg");
+    if (keeper && SPRITES[currentColor()]) keeper.src = SPRITES[currentColor()];
     const upcoming = level.order.slice(state.boxIndex + 1);
     $("next").innerHTML = upcoming.length
       ? "<span>Next</span>" + upcoming.map(k =>
-          '<div class="chip" style="background:' + glossy(k) + '" title="' + COLORS[k].name + '">' + COLORS[k].icon + "</div>").join("")
-      : "<span>Last box</span>";
+          '<div class="chip" title="' + COLORS[k].name + '">' + gemHTML(k) + "</div>").join("")
+      : "<span>Last jar</span>";
   }
 
   // Buffer
@@ -1167,26 +1520,26 @@ function render() {
   $("buffer").innerHTML = Array.from({ length: effectiveBuffer() }, (_, i) => {
     const piece = state.buffer[i];
     return piece
-      ? '<div class="slot filled" style="background:' + glossy(piece) + '">' + COLORS[piece].icon + "</div>"
+      ? '<div class="slot filled">' + gemHTML(piece) + "</div>"
       : '<div class="slot' + (i >= level.buffer ? " prism" : "") + '"></div>';
   }).join("");
 
   // Columns
   $("columns").innerHTML = state.columns.map((col, i) => {
-    if (col.length === 0) return '<div class="col empty"><div class="piece" style="background:rgba(255,255,255,.15);box-shadow:none;cursor:default">✓</div><div class="key">' + (i + 1) + "</div></div>";
+    if (col.length === 0) return '<div class="col empty"><div class="piece" style="cursor:default;opacity:.35;display:grid;place-items:center;color:#FFF3D6;font-weight:950">✓</div><div class="key">' + (i + 1) + "</div></div>";
     const top = col[0];
     const match = (top === currentColor() || top === "W") && !state.over;
     const guided = !state.over && ((levelIndex === 0 && state.sorted === 0) ||
       (levelIndex === 1 && state.boxIndex === 0)) && top === currentColor() &&
       i === state.columns.findIndex(c => c[0] === currentColor());
     return '<div class="col' + (guided ? " guided" : "") + '">' +
-      '<button class="piece c-' + top + (match ? " match" : "") + '" data-col="' + i + '" style="background:' + glossy(top) + '" aria-label="Tap ' + COLORS[top].name + ' piece, column ' + (i + 1) + '"><span class="face">' + faceFor(top) + '</span><span class="badge">' + COLORS[top].icon + "</span></button>" +
-      col.slice(1, meta.streak >= 3 ? undefined : 2).map(p => '<div class="upcoming" style="background:' + glossy(p) + '">' + COLORS[p].icon + "</div>").join("") +
-      (meta.streak < 3 && col.length > 2 ? '<div class="upcoming hidden-gem">?</div>'.repeat(col.length - 2) : "") +
+      '<button class="piece c-' + top + (match ? " match" : "") + '" data-col="' + i + '" aria-label="Tap ' + COLORS[top].name + ' piece, column ' + (i + 1) + '">' + gemHTML(top) + "</button>" +
+      col.slice(1, xrayRevealed() ? undefined : 2).map(p => '<div class="upcoming">' + gemHTML(p) + "</div>").join("") +
+      (!xrayRevealed() && col.length > 2 ? '<div class="upcoming hidden-gem">?</div>'.repeat(col.length - 2) : "") +
       '<div class="key">' + (i + 1) + "</div></div>";
   }).join("");
   document.querySelectorAll(".piece[data-col]").forEach(b =>
-    b.addEventListener("click", () => tap(Number(b.dataset.col))));
+    b.addEventListener("click", () => tap(Number(b.dataset.col), b)));
 }
 
 function startLevel(i) {
@@ -1218,7 +1571,35 @@ $("undo").addEventListener("click", () => {
 });
 $("sound").addEventListener("click", () => {
   soundOn = !soundOn;
-  $("sound").textContent = soundOn ? "🔊" : "🔇";
+  $("sound").textContent = soundOn ? "🔊 Sound on" : "🔇 Sound off";
+});
+$("pauseBtn").addEventListener("click", () => { $("pausePanel").hidden = !$("pausePanel").hidden; });
+$("resumeBtn").addEventListener("click", () => { $("pausePanel").hidden = true; });
+$("pauseRestartBtn").addEventListener("click", () => { $("pausePanel").hidden = true; startLevel(levelIndex); });
+$("cabinetBtn").addEventListener("click", () => {
+  const panel = $("cabinetPanel");
+  panel.hidden = !panel.hidden;
+  if (!panel.hidden) renderCabinet();
+});
+$("xrayBtn").addEventListener("click", () => {
+  if (xrayRevealed() || !state || state.over) return;
+  if (meta.coins < 30) { setHint("X-Ray costs 30 coins — win levels or visit the Shop."); return; }
+  meta.coins -= 30; state.xray = true;
+  if (!refMode) saveMeta();
+  logEvent("power_xray", {});
+  comboWord("X-RAY! 👁");
+  setHint("X-Ray on — deeper gems revealed for this level.");
+  renderWallet(); render();
+});
+$("slotBtn").addEventListener("click", () => {
+  if (!state || state.over || state.slotBonus) return;
+  if (meta.coins < 40) { setHint("+1 Slot costs 40 coins — win levels or visit the Shop."); return; }
+  meta.coins -= 40; state.slotBonus = true;
+  if (!refMode) saveMeta();
+  logEvent("power_slot", {});
+  comboWord("+1 SLOT! ▦");
+  setHint("Extra Jam Shelf slot added for this level.");
+  renderWallet(); render();
 });
 document.addEventListener("keydown", e => {
   if (e.key >= "1" && e.key <= "5") tap(Number(e.key) - 1);
@@ -1346,7 +1727,23 @@ $("installBtn").addEventListener("click", async () => {
 buildCast();
 $("prevLevel").addEventListener("click", () => startLevel(Math.max(0, levelIndex - 1)));
 $("nextLevel").addEventListener("click", () => startLevel(Math.min(LEVELS.length - 1, levelIndex + 1)));
-startLevel(0);
+if (refMode) {
+  // Development reference state (?ref=1): exact reference arrangement,
+  // same components, no saves overwritten.
+  LEVELS[11] = { buffer: 4, order: ["R", "B", "G", "Y", "P"],
+    columns: [["B","G","R","Y"],["Y","P","B","G"],["R","B","Y","P"],["G","R","P","B"],["P","Y","G","R"]] };
+  startLevel(11);
+  state.buffer = ["B", "G", "Y"];
+  state.totals = { R: 3, B: 3, G: 3, Y: 3, P: 3 };
+  state.remaining = 1;
+  state.sorted = 2;
+  state.total = 22;
+  $("coach").classList.remove("show");
+  renderStreak();
+  render();
+} else {
+  startLevel(0);
+}
 </script>
 </body>
 </html>

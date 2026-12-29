@@ -1,0 +1,13 @@
+# Implementation Progress — v25 visual overhaul
+- [x] Silhouette SVG gems + kawaii faces + cream playable outline — IMPLEMENTED, jsdom-verified; visual UNVERIFIED (no headless browser)
+- [x] Header pills (pause / LEVEL n / flame streak), glass jar + ribbon/bow + collected gems + cream plaque
+- [x] Gold Jam Shelf w/ nameplate, dark sockets, dashed empty
+- [x] Purple board, 5 recessed channels
+- [x] X-RAY (30 coins / free at streak>=3) + +1 SLOT (40 coins, once/level) functional
+- [x] Sunrise countryside + Crystal Deep backgrounds, reduced-motion respect
+- [x] Keeper sprite left of jar by target color, mood reactions kept
+- [x] Animations: press squash, fly-to-jar/shelf clone, jar-complete, jam wobble, danger pulse
+- [x] Pentatonic gem notes C D E G A
+- [x] Jam Cabinet: 16 jars, persistent, retroactive, locked hints, inspect
+- [x] ?ref=1 reference state, no saves overwritten
+- [ ] Screenshot comparison vs reference — BLOCKED: headless Chrome policy-blocked in VM; needs Jawanza phone screenshot
