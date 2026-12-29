@@ -1,0 +1,16 @@
+{
+  "name": "Gem Jam — Don't Get Jammed",
+  "short_name": "Gem Jam",
+  "description": "Sort the gems, fill the jars, don't get jammed. 60 levels, Jam Streaks, and Rainbow Jam wilds.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#a8b8ff",
+  "theme_color": "#5b2a86",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -1,0 +1,1217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gem Jam — Don't Get Jammed</title>
+<meta name="description" content="Sort the gems, fill the jars, don't get jammed. 60 levels, Jam Streaks, and Rainbow Jam wilds.">
+<meta name="theme-color" content="#5b2a86">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Gem Jam">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; min-height: 100vh; display: grid; place-items: center;
+    font-family: ui-rounded, system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: radial-gradient(90% 70% at 15% 0%, rgba(255,93,115,.45) 0%, transparent 55%), radial-gradient(90% 70% at 90% 10%, rgba(77,163,255,.45) 0%, transparent 55%), radial-gradient(120% 120% at 50% 0%, #35477d 0%, #182242 60%, #0c1122 100%);
+    color: #fff; padding: 16px;
+  }
+  .game {
+    width: min(430px, 100%);
+    background: radial-gradient(rgba(255,255,255,.09) 1.6px, transparent 1.7px) 0 0/22px 22px, linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.04));
+    border: 1px solid rgba(255,255,255,.14); border-radius: 28px;
+    padding: 20px 18px 22px; box-shadow: 0 24px 60px rgba(0,0,0,.45);
+    position: relative; overflow: hidden;
+  }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  h1 { font-size: 26px; margin: 0; letter-spacing: .2px; font-weight: 950;
+    background: linear-gradient(90deg,#ffd166,#ff8fab,#4da3ff,#2ee6a8);
+    -webkit-background-clip: text; background-clip: text; color: transparent; }
+  h1 small { color: rgba(255,255,255,.65); -webkit-text-fill-color: rgba(255,255,255,.65); }
+  h1 small { display: block; font-size: 11px; font-weight: 600; opacity: .65; letter-spacing: 1.4px; text-transform: uppercase; margin-top: 2px; }
+  .icon-btn {
+    border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.08); color: #fff;
+    width: 40px; height: 40px; border-radius: 12px; font-size: 18px; cursor: pointer;
+  }
+  .levels { display: flex; gap: 8px; margin: 16px 0 4px; }
+  .levels button {
+    flex: 1; padding: 9px 0; border-radius: 12px; cursor: pointer; font-weight: 800; font-size: 14px;
+    border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.07); color: #fff;
+  }
+  .levels button.active { background: #ffd166; color: #231a00; border-color: #ffd166; }
+  .levels button.done { border-color: #2ee6a8; color: #2ee6a8; }
+  .levels button.done.active { background: #2ee6a8; color: #04241a; }
+  .progress { height: 10px; border-radius: 99px; background: rgba(255,255,255,.12); margin: 14px 0 6px; overflow: hidden; }
+  .progress > div { height: 100%; width: 0%; border-radius: 99px; background: linear-gradient(90deg,#2ee6a8,#ffd166); transition: width .35s ease; }
+  .stats { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; opacity: .85; }
+  .target-wrap { text-align: center; margin: 18px 0 6px; }
+  .target-label { font-size: 12px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; opacity: .7; }
+  .target {
+    margin: 8px auto 0; width: 168px; min-height: 104px; border-radius: 22px;
+    display: grid; place-items: center; padding: 12px;
+    border: 3px dashed rgba(255,255,255,.35); transition: background .25s ease, transform .15s ease;
+  }
+  .target .big { font-size: 44px; line-height: 1; filter: drop-shadow(0 4px 8px rgba(0,0,0,.35)); }
+  .target .need { font-size: 15px; font-weight: 900; margin-top: 6px; text-shadow: 0 1px 3px rgba(0,0,0,.4); }
+  .target.pop { transform: scale(1.06); }
+  .next { display: flex; justify-content: center; gap: 8px; margin-top: 10px; min-height: 34px; align-items: center; }
+  .next span { font-size: 11px; font-weight: 800; letter-spacing: 1.5px; opacity: .6; text-transform: uppercase; }
+  .chip { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font-size: 18px; opacity: .85; }
+  .hint { text-align: center; font-size: 16px; font-weight: 800; min-height: 24px; margin: 12px 4px 2px; }
+  .buffer-label { text-align: center; font-size: 11px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; opacity: .65; margin-top: 14px; }
+  .buffer { display: flex; justify-content: center; gap: 8px; margin-top: 8px; }
+  .slot {
+    width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; font-size: 26px;
+    border: 2px dashed rgba(255,255,255,.28); background: rgba(0,0,0,.18);
+  }
+  .slot.filled { border-style: solid; border-color: rgba(255,255,255,.5); animation: drop .25s ease; }
+  .buffer.danger .slot { border-color: #ff5d73; }
+  @keyframes drop { from { transform: translateY(-14px) scale(1.15); } to { transform: none; } }
+  .columns { display: flex; gap: 10px; justify-content: center; margin-top: 22px; align-items: flex-start; }
+  .col { display: flex; flex-direction: column; align-items: center; gap: 7px; flex: 1; max-width: 76px; }
+  .piece {
+    width: 100%; aspect-ratio: 1; max-width: 72px; border: none; border-radius: 20px; cursor: pointer;
+    font-size: 36px; color: #fff; display: grid; place-items: center;
+    box-shadow: 0 8px 0 rgba(0,0,0,.28), 0 14px 24px rgba(0,0,0,.35);
+    transition: transform .12s ease, filter .12s ease; text-shadow: 0 2px 4px rgba(0,0,0,.35);
+  }
+  .piece:hover { filter: brightness(1.1); }
+  .piece:active { transform: translateY(5px); box-shadow: 0 3px 0 rgba(0,0,0,.28); }
+  .piece.match { outline: 3px solid #fff; outline-offset: 2px; animation: pulse 1s ease-in-out infinite; }
+  @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+  .upcoming { width: 62%; aspect-ratio: 1; border-radius: 14px; display: grid; place-items: center; font-size: 20px; opacity: .55; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.4); }
+  .col.empty { opacity: .25; }
+  .col .key { font-size: 11px; font-weight: 800; opacity: .55; }
+  .actions { display: flex; gap: 10px; margin-top: 24px; }
+  .actions button {
+    flex: 1; padding: 14px; border-radius: 16px; border: none; cursor: pointer;
+    font-size: 16px; font-weight: 900;
+  }
+  #restart { background: rgba(255,255,255,.12); color: #fff; border: 1px solid rgba(255,255,255,.2); }
+  #undo { background: rgba(255,255,255,.12); color: #fff; border: 1px solid rgba(255,255,255,.2); }
+  #undo:disabled { opacity: .35; cursor: default; }
+  .overlay {
+    position: absolute; inset: 0; display: none; place-items: center; text-align: center;
+    background: rgba(10,14,28,.82); backdrop-filter: blur(4px); padding: 24px; z-index: 5;
+  }
+  .overlay.show { display: grid; }
+  .overlay h2 { font-size: 34px; margin: 0 0 8px; }
+  .overlay p { opacity: .85; font-weight: 700; margin: 0 0 20px; line-height: 1.45; }
+  .overlay button {
+    padding: 15px 30px; border-radius: 16px; border: none; cursor: pointer;
+    font-size: 17px; font-weight: 900; background: #ffd166; color: #231a00;
+    box-shadow: 0 8px 0 rgba(0,0,0,.3);
+  }
+  .overlay button:active { transform: translateY(4px); box-shadow: 0 4px 0 rgba(0,0,0,.3); }
+  .foot { text-align: center; font-size: 12px; opacity: .55; font-weight: 700; margin-top: 16px; line-height: 1.5; }
+  .target { position: relative; border: 3px solid rgba(255,255,255,.55);
+    box-shadow: inset 0 -18px 0 rgba(0,0,0,.14), inset 0 10px 18px rgba(255,255,255,.35), 0 14px 28px rgba(0,0,0,.35); }
+  .target::before { content: ""; position: absolute; top: -13px; left: 18px; right: 18px; height: 16px;
+    border-radius: 8px; background: repeating-linear-gradient(45deg,#fff 0 10px,#ffd166 10px 20px);
+    box-shadow: 0 4px 10px rgba(0,0,0,.3); }
+  .hint { background: rgba(0,0,0,.22); border: 1px solid rgba(255,255,255,.14);
+    border-radius: 99px; padding: 8px 14px; }
+  .buffer { background: rgba(0,0,0,.22); border: 1px solid rgba(255,255,255,.12);
+    border-radius: 20px; padding: 10px; width: fit-content; margin-left: auto; margin-right: auto; }
+  .col { background: rgba(0,0,0,.18); border: 1px solid rgba(255,255,255,.10);
+    border-radius: 20px; padding: 10px 6px 8px; }
+  .piece { position: relative; border-radius: 46% 54% 52% 48% / 48% 46% 54% 52%;
+    box-shadow: inset 0 -10px 0 rgba(0,0,0,.18), inset 0 8px 12px rgba(255,255,255,.45), 0 8px 0 rgba(0,0,0,.28), 0 14px 24px rgba(0,0,0,.35); }
+  .piece .face { font-size: 25px; font-weight: 900; letter-spacing: 1px; transform: translateY(-2px); }
+  .piece .badge { position: absolute; right: 5px; bottom: 4px; width: 19px; height: 19px;
+    border-radius: 50%; background: rgba(255,255,255,.92); color: #26304d; font-size: 11px;
+    display: grid; place-items: center; text-shadow: none; box-shadow: 0 2px 5px rgba(0,0,0,.3); }
+  .upcoming { border-radius: 46% 54% 52% 48% / 48% 46% 54% 52%;
+    box-shadow: inset 0 -6px 0 rgba(0,0,0,.18), inset 0 5px 8px rgba(255,255,255,.4); }
+  .slot.filled { box-shadow: inset 0 -7px 0 rgba(0,0,0,.18), inset 0 6px 9px rgba(255,255,255,.4); }
+  #confetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 4; }
+  .confetti-bit { position: absolute; top: -16px; width: 10px; height: 16px; border-radius: 3px;
+    animation: fall 1.15s ease-in forwards; }
+  @keyframes fall { to { transform: translateY(760px) rotate(680deg); opacity: .15; } }
+  .float-check { position: absolute; left: 50%; top: 34%; z-index: 4; pointer-events: none;
+    font-size: 30px; font-weight: 950; color: #2ee6a8; text-shadow: 0 3px 10px rgba(0,0,0,.5);
+    animation: floatUp .8s ease-out forwards; }
+  @keyframes floatUp { from { transform: translate(-50%,0) scale(.7); opacity: 0; }
+    25% { opacity: 1; } to { transform: translate(-50%,-64px) scale(1.25); opacity: 0; } }
+  /* --- Pixel anime skin (DogSprite sprites) --- */
+  body { font-family: ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace; }
+  .game { border-radius: 14px; border: 3px solid #0a0e20;
+    box-shadow: 0 10px 0 rgba(0,0,0,.45), 0 28px 60px rgba(0,0,0,.5);
+    background:
+      repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 2px, transparent 2px 4px),
+      radial-gradient(rgba(255,255,255,.10) 1.6px, transparent 1.7px) 0 0/22px 22px,
+      linear-gradient(180deg, #26315e, #141b38); }
+  h1 { text-shadow: 3px 3px 0 rgba(0,0,0,.55); }
+  .levels button, .icon-btn, .actions button, .overlay button { border-radius: 8px; }
+  .progress { border-radius: 4px; } .progress > div { border-radius: 4px; }
+  .target { border-radius: 12px; }
+  .target::before { border-radius: 4px; }
+  .target .big img { width: 76px; height: 76px; image-rendering: pixelated;
+    filter: drop-shadow(0 6px 0 rgba(0,0,0,.3)); animation: bob 1.2s steps(2) infinite; }
+  @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+  .chip { border-radius: 8px; width: 40px; height: 40px; }
+  .chip img { width: 34px; height: 34px; image-rendering: pixelated; }
+  .hint { border-radius: 8px; }
+  .buffer { border-radius: 12px; }
+  .slot { border-radius: 8px; }
+  .slot img { width: 44px; height: 44px; image-rendering: pixelated; }
+  .col { border-radius: 12px; }
+  .piece { border-radius: 12px; animation: bob 1.6s steps(2) infinite; }
+  .piece.match { animation: bob 0.7s steps(2) infinite; }
+  .piece img.sprite { width: 92%; height: 92%; object-fit: contain; image-rendering: pixelated;
+    filter: drop-shadow(0 5px 0 rgba(0,0,0,.35)); pointer-events: none; }
+  .upcoming { border-radius: 8px; }
+  .upcoming img { width: 92%; height: 92%; object-fit: contain; image-rendering: pixelated; }
+  .confetti-bit { border-radius: 0; }
+  /* --- v4: reactive periphery (cast lives around the board, not in it) --- */
+  body { transition: background .6s ease; }
+  .stage { position: relative; width: min(560px, 100%); display: grid; place-items: center; }
+  .game { z-index: 2; }
+  .mascot { position: absolute; z-index: 3; width: 86px; height: 86px; pointer-events: none;
+    image-rendering: pixelated; filter: drop-shadow(0 8px 0 rgba(0,0,0,.35));
+    animation: idleBob 1.8s steps(2) infinite; transition: transform .2s ease; }
+  .mascot.m-R { left: -6px; top: 64px; }
+  .mascot.m-B { right: -6px; top: 64px; animation-delay: .3s; }
+  .mascot.m-G { left: -10px; top: 46%; animation-delay: .6s; }
+  .mascot.m-Y { right: -10px; top: 46%; animation-delay: .9s; }
+  .mascot.m-P { left: 50%; bottom: -34px; transform: translateX(-50%); animation-delay: 1.2s; }
+  @keyframes idleBob { 0%,100% { margin-top: 0; } 50% { margin-top: -7px; } }
+  body.mood-happy .mascot { animation: cheer .45s steps(2) 3; }
+  body.mood-party .mascot { animation: cheer .4s steps(2) 8; }
+  @keyframes cheer { 0%,100% { margin-top: 0; } 50% { margin-top: -20px; } }
+  body.mood-worried .mascot { animation: worry .18s steps(2) infinite; }
+  @keyframes worry { 0%,100% { margin-left: 0; } 50% { margin-left: 4px; } }
+  body.mood-sad .mascot { animation: none; filter: grayscale(.7) drop-shadow(0 8px 0 rgba(0,0,0,.35)); margin-top: 8px; }
+  .mascot.active { outline: 3px solid #fff; outline-offset: 3px; border-radius: 10px;
+    background: rgba(255,255,255,.14); }
+  #speech { position: absolute; z-index: 4; top: 6px; left: 50%; transform: translateX(-50%) rotate(-2deg);
+    background: #fff; color: #26304d; font-weight: 900; font-size: 14px;
+    padding: 7px 14px; border-radius: 10px; border: 3px solid #0a0e20;
+    box-shadow: 0 5px 0 rgba(0,0,0,.4); opacity: 0; transition: opacity .2s ease; pointer-events: none;
+    white-space: nowrap; }
+  #speech.show { opacity: 1; }
+  .env-stars { position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background-image:
+      radial-gradient(rgba(255,255,255,.9) 1.5px, transparent 1.6px),
+      radial-gradient(rgba(255,255,255,.55) 1.2px, transparent 1.3px);
+    background-size: 90px 90px, 140px 140px; background-position: 10px 20px, 60px 80px;
+    animation: twinkle 2.4s steps(2) infinite; }
+  @keyframes twinkle { 0%,100% { opacity: .5; } 50% { opacity: 1; } }
+  .stage { z-index: 1; }
+  @media (max-width: 620px) {
+    .mascot { width: 58px; height: 58px; }
+    .mascot.m-G, .mascot.m-Y { display: none; }
+    .mascot.m-R { left: 0; top: 30px; } .mascot.m-B { right: 0; top: 30px; }
+  }
+  /* pieces go back to candy blobs */
+  .piece { border-radius: 46% 54% 52% 48% / 48% 46% 54% 52%; animation: none; }
+  .piece.match { animation: pulse 1s ease-in-out infinite; }
+  /* --- v5: candy-crush presentation, anime world --- */
+  body { font-family: ui-rounded, system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: linear-gradient(180deg,#7ec8ff 0%,#b8a7ff 42%,#ffb3d9 78%,#ffd9a0 100%); }
+  .env-hills { position: fixed; left: 0; right: 0; bottom: 0; height: 34vh; z-index: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(60% 90% at 12% 115%, #5fd68a 60%, transparent 61%),
+      radial-gradient(70% 100% at 88% 118%, #3fbf72 60%, transparent 61%),
+      radial-gradient(55% 80% at 50% 122%, #8fe3a8 60%, transparent 61%); }
+  .env-clouds { position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: .9;
+    background-image:
+      radial-gradient(90px 34px at 14% 12%, rgba(255,255,255,.95) 60%, transparent 62%),
+      radial-gradient(120px 40px at 84% 8%, rgba(255,255,255,.9) 60%, transparent 62%),
+      radial-gradient(80px 30px at 68% 22%, rgba(255,255,255,.75) 60%, transparent 62%),
+      radial-gradient(70px 28px at 28% 26%, rgba(255,255,255,.7) 60%, transparent 62%);
+    animation: drift 26s linear infinite alternate; }
+  @keyframes drift { from { transform: translateX(-14px); } to { transform: translateX(14px); } }
+  .game { border-radius: 30px; border: 4px solid rgba(255,255,255,.75);
+    background: linear-gradient(180deg, rgba(88,52,160,.88), rgba(58,32,120,.92));
+    box-shadow: 0 12px 0 rgba(70,30,110,.55), 0 30px 60px rgba(60,20,90,.45),
+      inset 0 2px 0 rgba(255,255,255,.5); }
+  h1 { font-weight: 950; }
+  .levels button { border-radius: 99px; border: 3px solid rgba(255,255,255,.65);
+    box-shadow: 0 4px 0 rgba(0,0,0,.3); }
+  .progress { height: 16px; border-radius: 99px; border: 2px solid rgba(255,255,255,.6);
+    background: rgba(0,0,0,.3); }
+  .progress > div { border-radius: 99px;
+    background: repeating-linear-gradient(45deg,#ffd166 0 14px,#ffb703 14px 28px); }
+  .target { border-radius: 26px; border: 4px solid rgba(255,255,255,.8); }
+  .hint { border-radius: 99px; background: rgba(255,255,255,.92); color: #5b2a86;
+    border: 3px solid rgba(255,255,255,.9); box-shadow: 0 4px 0 rgba(0,0,0,.25); }
+  .buffer { border-radius: 22px; background: rgba(0,0,0,.28);
+    border: 3px solid rgba(255,255,255,.35); }
+  .slot { border-radius: 16px; }
+  .col { border-radius: 22px; background: rgba(255,255,255,.10);
+    border: 2px solid rgba(255,255,255,.22); }
+  /* distinct candy silhouettes per color */
+  .piece { border: 3px solid rgba(255,255,255,.75);
+    box-shadow: inset 0 -12px 0 rgba(0,0,0,.16), inset 0 10px 14px rgba(255,255,255,.55),
+      0 7px 0 rgba(0,0,0,.28), 0 14px 24px rgba(0,0,0,.3); }
+  .piece::after { content: ""; position: absolute; inset: 14% 16% auto 16%; height: 34%;
+    border-radius: 99px; background: rgba(255,255,255,.55); transform: rotate(-14deg);
+    pointer-events: none; }
+  .piece.c-R { border-radius: 50%; }
+  .piece.c-B { border-radius: 24%; }
+  .piece.c-G { border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; }
+  .piece.c-Y { border-radius: 62% 38% 55% 45% / 48% 55% 45% 52%; }
+  .piece.c-P { border-radius: 38% 62% 45% 55% / 55% 45% 62% 38%; }
+  .piece .face { position: relative; z-index: 1; }
+  .upcoming { border: 2px solid rgba(255,255,255,.6); border-radius: 40%; }
+  .actions button { border-radius: 99px; border: 3px solid rgba(255,255,255,.6);
+    box-shadow: 0 5px 0 rgba(0,0,0,.3); }
+  #combo { position: absolute; z-index: 6; left: 50%; top: 42%; pointer-events: none;
+    transform: translate(-50%,-50%) scale(.5) rotate(-6deg); opacity: 0;
+    font-size: 52px; font-weight: 950; letter-spacing: .5px; color: #fff;
+    -webkit-text-stroke: 2px #7b2d8b;
+    text-shadow: 0 4px 0 #7b2d8b, 0 10px 24px rgba(0,0,0,.45); white-space: nowrap; }
+  #combo.show { animation: comboPop 1s ease-out forwards; }
+  @keyframes comboPop { 0% { opacity: 0; transform: translate(-50%,-50%) scale(.5) rotate(-6deg); }
+    25% { opacity: 1; transform: translate(-50%,-50%) scale(1.15) rotate(2deg); }
+    55% { transform: translate(-50%,-54%) scale(1) rotate(0); }
+    100% { opacity: 0; transform: translate(-50%,-78%) scale(1.05); } }
+  .overlay { background: rgba(70,30,110,.78); }
+  .overlay .stars { font-size: 46px; letter-spacing: 8px; margin: 4px 0 10px;
+    text-shadow: 0 4px 0 rgba(0,0,0,.35); }
+  .overlay button { border-radius: 99px; border: 3px solid #fff;
+    background: linear-gradient(180deg,#8fe388,#3fbf72); color: #fff;
+    text-shadow: 0 2px 0 rgba(0,0,0,.3); }
+  /* --- v6: crystal look (candy scrapped) --- */
+  body { background: radial-gradient(100% 80% at 50% 0%, #2a1a5e 0%, #150e38 55%, #07051c 100%); }
+  .env-hills, .env-clouds { display: none; }
+  .env-crystals { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+  .env-crystals i { position: absolute; bottom: -10px; display: block;
+    clip-path: polygon(50% 0, 100% 28%, 82% 100%, 18% 100%, 0 28%);
+    opacity: .55; animation: crystalGlow 3.2s ease-in-out infinite alternate; }
+  @keyframes crystalGlow { from { filter: brightness(.8); } to { filter: brightness(1.35); } }
+  .game { border-radius: 22px; border: 2px solid rgba(190,220,255,.55);
+    background: linear-gradient(165deg, rgba(38,28,92,.92), rgba(14,10,44,.95));
+    box-shadow: 0 0 0 1px rgba(255,255,255,.12), 0 24px 60px rgba(0,0,0,.65),
+      0 0 70px rgba(120,90,255,.35), inset 0 1px 0 rgba(255,255,255,.45); }
+  h1 { background: linear-gradient(90deg,#aee9ff,#fff,#e3b3ff,#ffe9a8);
+    -webkit-background-clip: text; background-clip: text; }
+  .levels button { border-radius: 10px; border: 2px solid rgba(190,220,255,.5);
+    background: rgba(255,255,255,.08); box-shadow: 0 4px 0 rgba(0,0,0,.4); }
+  .levels button.active { background: linear-gradient(180deg,#cfefff,#7ec8ff); color: #14224d; }
+  .progress { border: 2px solid rgba(190,220,255,.55); background: rgba(0,0,0,.45); }
+  .progress > div { background: linear-gradient(90deg,#7ec8ff,#e3b3ff,#ffe9a8); }
+  .target { border-radius: 18px; border: 2px solid rgba(255,255,255,.85);
+    clip-path: polygon(6% 0, 94% 0, 100% 18%, 100% 82%, 94% 100%, 6% 100%, 0 82%, 0 18%); }
+  .target::before { background: linear-gradient(90deg,transparent,#fff,transparent); height: 6px; top: 6px; }
+  .hint { background: rgba(16,12,48,.85); color: #d9ecff;
+    border: 2px solid rgba(190,220,255,.5); border-radius: 12px; }
+  .buffer, .col { border-radius: 16px; background: rgba(255,255,255,.05);
+    border: 2px solid rgba(190,220,255,.28); }
+  .slot { border-radius: 10px; }
+  /* faceted gems */
+  .piece { border: none; border-radius: 0;
+    filter: drop-shadow(0 7px 0 rgba(0,0,0,.4)) drop-shadow(0 0 12px rgba(255,255,255,.25));
+    box-shadow: none; }
+  .piece::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+    background:
+      linear-gradient(115deg, rgba(255,255,255,.75) 0%, transparent 34%),
+      linear-gradient(245deg, rgba(255,255,255,.4) 0%, transparent 30%),
+      linear-gradient(0deg, rgba(0,0,0,.28) 0%, transparent 42%); }
+  .piece::after { inset: 10% 22% auto 22%; height: 20%; background: rgba(255,255,255,.85); }
+  .piece.c-R { clip-path: polygon(50% 0, 92% 24%, 100% 62%, 50% 100%, 0 62%, 8% 24%); }
+  .piece.c-B { clip-path: polygon(24% 0, 76% 0, 100% 24%, 100% 76%, 76% 100%, 24% 100%, 0 76%, 0 24%); }
+  .piece.c-G { clip-path: polygon(50% 0, 100% 38%, 78% 100%, 22% 100%, 0 38%); }
+  .piece.c-Y { clip-path: polygon(50% 0, 88% 18%, 100% 55%, 50% 100%, 0 55%, 12% 18%); }
+  .piece.c-P { clip-path: polygon(32% 0, 68% 0, 100% 32%, 82% 100%, 18% 100%, 0 32%); }
+  .piece .face { font-size: 21px; }
+  .piece .badge { right: 10px; bottom: 9px; }
+  .piece.match { outline: none; animation: gemPulse .8s ease-in-out infinite; }
+  @keyframes gemPulse { 0%,100% { filter: drop-shadow(0 7px 0 rgba(0,0,0,.4)) brightness(1); }
+    50% { filter: drop-shadow(0 7px 0 rgba(0,0,0,.4)) brightness(1.35) drop-shadow(0 0 16px #fff); } }
+  .upcoming { border: none; border-radius: 0;
+    clip-path: polygon(50% 0, 92% 24%, 100% 62%, 50% 100%, 0 62%, 8% 24%); }
+  .slot.filled { clip-path: polygon(50% 0, 92% 24%, 100% 62%, 50% 100%, 0 62%, 8% 24%); border: none; }
+  .chip { border-radius: 8px; clip-path: polygon(50% 0, 92% 24%, 100% 62%, 50% 100%, 0 62%, 8% 24%); }
+  .actions button { border-radius: 12px; border: 2px solid rgba(190,220,255,.5); }
+  #combo { color: #fff; -webkit-text-stroke: 2px #4a2a9e;
+    text-shadow: 0 0 22px rgba(160,200,255,.95), 0 4px 0 #4a2a9e, 0 12px 28px rgba(0,0,0,.5); }
+  .overlay { background: rgba(10,6,36,.85); }
+  .overlay button { border-radius: 14px;
+    background: linear-gradient(180deg,#aee9ff,#5aa7ff); color: #0e1c44; text-shadow: none; }
+  .confetti-bit { clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+  /* --- v7: bright anime crystal (v6 was too dark/flat) --- */
+  body { background: linear-gradient(180deg,#6fc7ff 0%,#a8b8ff 38%,#ffb3e2 74%,#ffe3a3 100%); }
+  .env-hills, .env-clouds { display: block; }
+  .env-crystals i { opacity: .8; }
+  .env-stars { opacity: .55; }
+  .game { border-radius: 30px; border: 4px solid rgba(255,255,255,.85);
+    background: linear-gradient(180deg, rgba(104,62,190,.92), rgba(66,36,140,.95));
+    box-shadow: 0 12px 0 rgba(70,30,110,.5), 0 30px 60px rgba(60,20,90,.45),
+      0 0 60px rgba(190,160,255,.55), inset 0 2px 0 rgba(255,255,255,.6); }
+  .levels button { border-radius: 99px; border: 3px solid rgba(255,255,255,.7);
+    background: rgba(255,255,255,.16); }
+  .levels button.active { background: linear-gradient(180deg,#ffe9a8,#ffd166); color: #4a2a00; }
+  .hint { background: rgba(255,255,255,.95); color: #5b2a86; border-radius: 99px;
+    border: 3px solid #fff; box-shadow: 0 4px 0 rgba(0,0,0,.25); }
+  .buffer, .col { background: rgba(255,255,255,.13); border: 2px solid rgba(255,255,255,.35);
+    border-radius: 22px; }
+  .target { clip-path: none; border-radius: 26px; border: 4px solid rgba(255,255,255,.9);
+    filter: saturate(1.35) brightness(1.12); }
+  /* gems: saturated, thick white rim, big shine, sparkle */
+  .piece { filter: saturate(1.5) brightness(1.18)
+      drop-shadow(0 0 3px #fff) drop-shadow(0 0 3px #fff)
+      drop-shadow(0 8px 0 rgba(60,20,90,.45)) drop-shadow(0 0 16px rgba(255,255,255,.45)); }
+  .piece::before { background:
+      linear-gradient(115deg, rgba(255,255,255,.95) 0%, transparent 36%),
+      linear-gradient(245deg, rgba(255,255,255,.55) 0%, transparent 32%),
+      linear-gradient(0deg, rgba(0,0,0,.22) 0%, transparent 40%); }
+  .piece::after { content: "✦"; inset: auto; right: 12%; top: 7%; width: auto; height: auto;
+    background: none; color: #fff; font-size: 17px; transform: none;
+    text-shadow: 0 0 8px #fff, 0 0 14px #fff; animation: sparkle 1.1s ease-in-out infinite alternate; }
+  @keyframes sparkle { from { opacity: .45; transform: scale(.8) rotate(0deg); }
+    to { opacity: 1; transform: scale(1.25) rotate(24deg); } }
+  .piece .face { font-size: 24px; text-shadow: 0 2px 5px rgba(0,0,0,.45); }
+  .piece.match { animation: gemPulseBright .75s ease-in-out infinite; }
+  @keyframes gemPulseBright {
+    0%,100% { transform: scale(1); filter: saturate(1.5) brightness(1.18) drop-shadow(0 0 3px #fff) drop-shadow(0 8px 0 rgba(60,20,90,.45)); }
+    50% { transform: scale(1.09); filter: saturate(1.7) brightness(1.45) drop-shadow(0 0 5px #fff) drop-shadow(0 0 22px #fff) drop-shadow(0 8px 0 rgba(60,20,90,.45)); } }
+  .upcoming, .slot.filled, .chip { filter: saturate(1.45) brightness(1.15)
+    drop-shadow(0 0 2px #fff) drop-shadow(0 4px 0 rgba(60,20,90,.4)); }
+  .mascot { filter: drop-shadow(0 8px 0 rgba(60,20,90,.4)) saturate(1.25) brightness(1.08); }
+  #combo { -webkit-text-stroke: 2px #7b2d8b;
+    text-shadow: 0 0 26px rgba(255,255,255,.95), 0 4px 0 #7b2d8b, 0 12px 28px rgba(60,20,90,.5); }
+  .overlay { background: rgba(88,52,160,.82); }
+  .overlay button { border-radius: 99px; border: 3px solid #fff;
+    background: linear-gradient(180deg,#8fe388,#3fbf72); color: #fff;
+    text-shadow: 0 2px 0 rgba(0,0,0,.3); }
+  /* active character: soft glow halo, no box */
+  .mascot.active { outline: none; border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,255,255,.85) 0%, rgba(255,255,255,.35) 45%, transparent 70%);
+    filter: drop-shadow(0 8px 0 rgba(60,20,90,.4)) saturate(1.45) brightness(1.22)
+      drop-shadow(0 0 18px rgba(255,255,255,.95)); }
+  /* --- Lesson 3: FTUE coach + guided pointer + phase chip --- */
+  #coach { display: none; margin: 14px 0 2px; padding: 13px 15px; border-radius: 18px;
+    background: rgba(255,255,255,.96); color: #3d1e6e; border: 3px solid #ffd166;
+    box-shadow: 0 6px 0 rgba(60,20,90,.4); font-weight: 800; line-height: 1.45; font-size: 15px; }
+  #coach.show { display: block; animation: coachIn .35s ease-out; }
+  @keyframes coachIn { from { transform: translateY(-10px); opacity: 0; } to { transform: none; opacity: 1; } }
+  #coach b { color: #7b2d8b; }
+  #coach button { margin-top: 10px; padding: 9px 20px; border-radius: 99px; border: none;
+    background: linear-gradient(180deg,#8fe388,#3fbf72); color: #fff; font-weight: 950;
+    font-size: 15px; cursor: pointer; box-shadow: 0 4px 0 rgba(0,0,0,.3); }
+  #phase { text-align: center; margin-top: 10px; }
+  #phase span { display: inline-block; padding: 5px 14px; border-radius: 99px;
+    background: rgba(255,255,255,.92); color: #5b2a86; font-size: 12px; font-weight: 950;
+    letter-spacing: 1.6px; text-transform: uppercase; box-shadow: 0 3px 0 rgba(60,20,90,.4); }
+  .col.guided { position: relative; }
+  .col.guided::before { content: "👇"; position: absolute; top: -34px; left: 50%;
+    transform: translateX(-50%); font-size: 28px; z-index: 5;
+    animation: guideBounce .55s ease-in-out infinite alternate;
+    filter: drop-shadow(0 4px 4px rgba(0,0,0,.4)); }
+  @keyframes guideBounce { from { margin-top: 0; } to { margin-top: 9px; } }
+  .columns { margin-top: 34px; }
+  /* Lesson 4: 30-level select */
+  .levels { flex-wrap: wrap; }
+  .levels button { flex: 1 1 52px; }
+  /* Phone fit: one screen, no scroll-to-play */
+  .levels { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 6px;
+    scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .levels::-webkit-scrollbar { display: none; }
+  .levels button { flex: 0 0 50px; }
+  @media (max-width: 640px) {
+    body { padding: 8px 6px 14px; }
+    h1 { font-size: 27px; margin: 2px 0 0; }
+    .sub { display: none; }
+    .game { padding: 12px 10px 14px; border-radius: 24px; }
+    #phase { margin-top: 6px; }
+    #coach { font-size: 13px; padding: 10px 12px; margin-top: 10px; }
+    .levels { margin-top: 10px; }
+    .levels button { flex-basis: 46px; padding: 8px 0; font-size: 13px; }
+    .hint { font-size: 14px; padding: 8px 12px; margin-top: 10px; }
+    .target-row { margin-top: 10px; gap: 10px; }
+    .target { width: 62px; height: 62px; }
+    .target-label { font-size: 17px; }
+    .next { font-size: 12px; }
+    .chip { width: 24px; height: 24px; }
+    .buffer { margin-top: 10px; padding: 8px; gap: 7px; }
+    .slot { width: 42px; height: 42px; }
+    .columns { margin-top: 26px; gap: 7px; }
+    .col { padding: 7px 5px; gap: 6px; }
+    .piece { height: clamp(42px, 9.5vh, 64px); }
+    .piece .face { font-size: 17px; }
+    .upcoming { height: 24px; }
+    .stats { margin-top: 12px; font-size: 13px; }
+    .controls { margin-top: 10px; }
+    .controls button { padding: 10px 14px; font-size: 14px; }
+    .mascot { width: 62px; height: 62px; }
+    #mascot-tl { top: 2px; left: 2px; }
+    #mascot-tr { top: 2px; right: 2px; }
+    #mascot-bottom { bottom: 0; }
+    #speech { font-size: 12px; top: 2px; }
+  }
+  /* Current level only */
+  .levels { display: none !important; }
+  #phase { display: flex; align-items: center; justify-content: center; gap: 10px; }
+  #phase button { width: 34px; height: 34px; border-radius: 50%; border: 3px solid #fff;
+    background: rgba(255,255,255,.25); color: #fff; font-size: 20px; font-weight: 950;
+    cursor: pointer; line-height: 1; box-shadow: 0 3px 0 rgba(60,20,90,.4); }
+  #phase button:disabled { opacity: .3; cursor: default; }
+  /* Lesson 5: funnel dashboard */
+  #statsPanel { margin-top: 14px; padding: 16px; border-radius: 20px; text-align: left;
+    background: rgba(255,255,255,.96); color: #3d1e6e; border: 3px solid #ffd166;
+    box-shadow: 0 6px 0 rgba(60,20,90,.4); font-size: 14px; line-height: 1.5;
+    max-height: 70vh; overflow-y: auto; }
+  #statsPanel h3 { margin: 0 0 8px; font-size: 18px; }
+  #statsPanel .row { display: flex; align-items: center; gap: 8px; margin: 4px 0; font-weight: 700; }
+  #statsPanel .row .lv { flex: 0 0 52px; }
+  #statsPanel .barwrap { flex: 1; height: 12px; border-radius: 99px; background: #e6def7; overflow: hidden; }
+  #statsPanel .barfill { height: 100%; background: linear-gradient(90deg,#3fbf72,#8fe388); }
+  #statsPanel .meta { flex: 0 0 auto; font-size: 12px; opacity: .8; }
+  #statsPanel button { margin: 10px 8px 0 0; padding: 9px 16px; border-radius: 99px; border: none;
+    background: #5b2a86; color: #fff; font-weight: 900; cursor: pointer; }
+  #statsPanel .warn { color: #b3261e; font-weight: 900; }
+  /* Lesson 6: Jam Streak meta */
+  #streakChip { text-align: center; margin-top: 8px; font-weight: 950; font-size: 14px;
+    color: #fff; text-shadow: 0 2px 0 rgba(60,20,90,.55); min-height: 20px; }
+  #streakChip .bonus { background: linear-gradient(180deg,#ffe9a8,#ffd166); color: #4a2a00;
+    padding: 3px 12px; border-radius: 99px; text-shadow: none;
+    box-shadow: 0 3px 0 rgba(60,20,90,.4); }
+  .slot.prism { border: 3px dashed #ffd166; background: rgba(255,209,102,.25); }
+  /* Expansion: 7-deep columns still fit one phone screen */
+  @media (max-width: 640px) {
+    .piece { height: clamp(34px, calc((100dvh - 470px) / var(--depth, 4)), 64px); }
+    .upcoming { height: clamp(16px, calc((100dvh - 470px) / var(--depth, 4) * .55), 24px); }
+  }
+  /* Rainbow Jam piece */
+  .piece.c-W { animation: wildSpin 2.4s linear infinite; }
+  @keyframes wildSpin { from { filter: saturate(1.6) brightness(1.25) hue-rotate(0deg) drop-shadow(0 0 4px #fff) drop-shadow(0 8px 0 rgba(60,20,90,.45)); }
+    to { filter: saturate(1.6) brightness(1.25) hue-rotate(360deg) drop-shadow(0 0 4px #fff) drop-shadow(0 8px 0 rgba(60,20,90,.45)); } }
+  /* Monetization (simulated/test mode) */
+  #shopPanel { margin-top: 14px; padding: 16px; border-radius: 20px; text-align: left;
+    background: rgba(255,255,255,.96); color: #3d1e6e; border: 3px solid #ffd166;
+    box-shadow: 0 6px 0 rgba(60,20,90,.4); font-size: 14px; line-height: 1.5; }
+  #shopPanel h3 { margin: 0 0 8px; font-size: 18px; }
+  #shopPanel .item { display: flex; justify-content: space-between; align-items: center;
+    gap: 10px; padding: 9px 0; border-top: 1px solid #e6def7; font-weight: 700; }
+  #shopPanel button, #reviveRow button { padding: 9px 16px; border-radius: 99px; border: none;
+    background: linear-gradient(180deg,#8fe388,#3fbf72); color: #fff; font-weight: 900;
+    cursor: pointer; box-shadow: 0 4px 0 rgba(0,0,0,.3); }
+  #shopPanel button:disabled, #reviveRow button:disabled { opacity: .45; cursor: default; }
+  #reviveRow { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 14px; }
+  #reviveRow[hidden] { display: none; }
+  #wallet { text-align: center; margin-top: 6px; font-weight: 950; color: #fff;
+    text-shadow: 0 2px 0 rgba(60,20,90,.55); font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="env-crystals" aria-hidden="true">
+  <i style="left:2%;width:70px;height:190px;background:linear-gradient(180deg,#b388ff,#4a2a9e)"></i>
+  <i style="left:9%;width:44px;height:120px;background:linear-gradient(180deg,#7ec8ff,#2456c8);animation-delay:.7s"></i>
+  <i style="right:2%;width:76px;height:210px;background:linear-gradient(180deg,#ff8fab,#9e2a5e);animation-delay:.4s"></i>
+  <i style="right:10%;width:40px;height:110px;background:linear-gradient(180deg,#a7f3d0,#0da678);animation-delay:1.1s"></i>
+  <i style="left:44%;width:34px;height:84px;background:linear-gradient(180deg,#ffe9a8,#e0a81e);animation-delay:1.6s"></i>
+</div>
+<div class="env-clouds" aria-hidden="true"></div>
+<div class="env-hills" aria-hidden="true"></div>
+<div class="env-stars" aria-hidden="true"></div>
+<div class="stage">
+<div id="speech" aria-live="polite"></div>
+<main class="game" aria-label="Gem Jam prototype">
+  <header>
+    <h1>Gem Jam <small>Don't get jammed · 60 levels · the Jam Keepers</small></h1>
+    <button class="icon-btn" id="sound" aria-label="Toggle sound">🔊</button>
+  </header>
+
+  <div id="phase"><button id="prevLevel" aria-label="Previous level">‹</button><span id="phaseText"></span><button id="nextLevel" aria-label="Next level">›</button></div>
+  <div id="streakChip"></div>
+  <div id="wallet"></div>
+  <div id="coach" role="note"></div>
+  <nav class="levels" id="levels" aria-label="Levels" hidden></nav>
+  <div class="progress"><div id="bar"></div></div>
+  <div class="stats"><span id="sorted">Sorted 0/0</span><span id="score">Score 0</span><span id="moves">Moves 0</span></div>
+
+  <section class="target-wrap">
+    <div class="target-label">Fill this box</div>
+    <div class="target" id="target"><div><div class="big" id="targetIcon">●</div><div class="need" id="targetNeed"></div></div></div>
+    <div class="next" id="next"></div>
+  </section>
+
+  <p class="hint" id="hint">Tap a matching piece.</p>
+
+  <div class="buffer-label">Jam Shelf — don't let it jam</div>
+  <div class="buffer" id="buffer"></div>
+
+  <section class="columns" id="columns" aria-label="Pieces"></section>
+
+  <div class="actions">
+    <button id="undo">↩ Undo</button>
+    <button id="restart">↻ Restart level</button>
+    <button id="statsBtn">📊 Stats</button>
+    <button id="shopBtn">🛒 Shop</button>
+    <button id="installBtn" hidden>📲 Install app</button>
+  </div>
+  <p class="foot">Matching gems fill the jar. Other gems wait on the Jam Shelf.<br>Jam Shelf full with no match on top = jammed. Keys 1–5 tap, R restarts.<br>Pixel sprites via DogSprite templates (MIT).</p>
+
+  <div id="combo" aria-hidden="true"></div>
+  <div id="confetti" aria-hidden="true"></div>
+  <div id="statsPanel" hidden></div>
+  <div id="shopPanel" hidden></div>
+  <div class="overlay" id="overlay">
+    <div>
+      <h2 id="overlayTitle"></h2>
+      <div class="stars" id="overlayStars"></div>
+      <p id="overlayText"></p>
+      <div id="reviveRow" hidden>
+        <button id="reviveAdBtn">▶ Watch ad — revive free</button>
+        <button id="reviveCoinBtn">🪙 Revive · 50</button>
+      </div>
+      <button id="overlayBtn"></button>
+    </div>
+  </div>
+</main>
+</div>
+
+<script>
+"use strict";
+const COLORS = {
+  R: { name: "Ruby",    icon: "●", bg: "#ff5d73", light: "#ffb3c1", dark: "#d63a52" },
+  B: { name: "Sapphire",   icon: "■", bg: "#4da3ff", light: "#b3d9ff", dark: "#2470d6" },
+  G: { name: "Emerald",  icon: "▲", bg: "#2ee6a8", light: "#a7f3d0", dark: "#0da678" },
+  Y: { name: "Topaz", icon: "◆", bg: "#ffd166", light: "#ffe9b3", dark: "#e0a81e" },
+  P: { name: "Amethyst", icon: "★", bg: "#b388ff", light: "#ddc9ff", dark: "#7c4dff" },
+  W: { name: "Rainbow Jam", icon: "✦", bg: "#ffffff", light: "#ffffff", dark: "#ffd166" }
+};
+const SPRITES = {"R": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAADC0lEQVR4Ae3BoWucdwDG8e/7cEQFtsIFXnEyInEnaibKSNttJhWtm5koTEzMTGZUlZS5iInABhVxoSKic7s2qQqMsJwaYzt5jFccNCIy8O4v2K/i5Xgve57Pp+J/brg+aulgXNeUTJuGksX1vGKFibAmwpoIayKsibAmwpoIawNuueH6qKVgtPWYkuHVOc5EWBNhTYQ1EdZEWBNhTYS1ip4N10ctHYzrmmWaNg3LtLieV/RIhDUR1kRYE2FNhDUR1kRYq1iy4fqopWC09ZiS4dU5fZo2DX1aXM8rlkiENRHWRFgTYU2ENRHWRFir6NlwfdRSMK5rSqZNQ8nbl8/o4v7T5yzT4npe0SMR1kRYE2FNhDUR1kRYE2GtYsn2d8ctBQdnC7p4+/IZfbr/9DldLK7nFT0SYU2ENRHWRFgTYU2ENRHWBnS0vztuKdi784CS0/odJTtbN/Tp9dEhJeO6pmQyu6hYYSKsibAmwpoIayKsibAmwtqAJXvx/g1lA0oOzhaUHVLy6KtvKHl9dEjJ6Z8DSqZNw20mwpoIayKsibAmwpoIayKsVXS0vztuWaJXzT26uNxeY5k+O39HybRpKFlczyt6JMKaCGsirImwJsKaCGsirA1YccOrc0p+/eRTutg4OcaZCGsirImwJsKaCGsirImwNmDF/fTbESV///MDJT/+8TslXz76mC6+5ltKvtv7mZLJbE6fRFgTYU2ENRHWRFgTYU2EtQEr7snnh5R9RMnl9hcs11+U7GzdUDKZ0SsR1kRYE2FNhDUR1kRYE2Gt4gP2d8ctBXt3HlDy4v0bSl419yi53F7jNts4OaZkXNeUTGYXFUskwpoIayKsibAmwpoIayKsDfiA73+ZVhScbg5aCna2KLrcXmOZNk6Oif8mwpoIayKsibAmwpoIayKsVfRsf3fcUnBwtqCLcV1TsrN1Q8nB2YIuxnVNyWR2UdEjEdZEWBNhTYQ1EdZEWBNhrWLFPdy829LBZHZR0cHDzbstHUxmFxUrTIQ1EdZEWBNhTYQ1EdZEWPsXqtGO6mM2Zt4AAAAASUVORK5CYII=", "B": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAADFklEQVR4Ae3BsWvcZQDG8e/7cGOGDhk6JMTBQbcTLkOHgIgUTDBgoYNDBLtVuASdHNxcnKKXGzI4BKKzDhkCJeBwg6AH3iBckA5Jk6FIBofbf/4Hb4cfxyV5ns+nMGfdXr+h4pcXz2njyeND2ljdO6CNq8EuNZPxsHCLibAmwpoIayKsibAmwpoIa4UF6/b6DRWrewcs0ltrf1Iz+uonaibjYeEWE2FNhDUR1kRYE2FNhDUR1jrccYOtKTWzsxFt/Mh73GcirImwJsKaCGsirImwJsJahwV7+nBEzadbU2pmZyPaODk+pGZ63qFm8nJcuMNEWBNhTYQ1EdZEWBNhTYS1Drfc7GxEzQfPvqWNL99fxpkIayKsibAmwpoIayKsibDW4Y7749ULamZnI2pOjg9xJsKaCGsirImwJsKaCGsirBXmrNvrN7Tw9OGImo8/e07NyfEhNb+dd6i5efCINibjYeEWE2FNhDUR1kRYE2FNhDUR1gpvsL253dDC2tffsEgXl+u0sfTPX7QxPT2iZjIeFhZIhDUR1kRYE2FNhDUR1kRY62xvbjdU/PDzd9R8//eMmumzL6i5efCINjb2d5in6ekR87S8tNJQcTO7LsyRCGsirImwJsKaCGsirImwVniD7c3thopX/65Rs/zf79RMXr+mZuWdT6hZ3TugZrA1pebJ40Pm6fr8V2puZteFBRJhTYQ1EdZEWBNhTYQ1EdYKLX34dq+h4uzluNBCt9dvqFjdO6DmarDLIk3Gw8ItJsKaCGsirImwJsKaCGsirBUWrNvrN1Rs7O9Qc3G5zm12NdilZjIeFhZIhDUR1kRYE2FNhDUR1kRYK8xZt9dvqNjY36Hm4nKdu+xqsEsbk/GwMEcirImwJsKaCGsirImwJsJaoaVur99Qsbp3wCJdDXa5zybjYaEFEdZEWBNhTYQ1EdZEWBNhrTBn3V6/oeLdjz6njenpEffZZDwszJEIayKsibAmwpoIayKsibBWWLDlpZWGObqZXRdaWF5aaZijm9l1YYFEWBNhTYQ1EdZEWBNhTYS1/wEoLZlxUPYzuAAAAABJRU5ErkJggg==", "G": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAADV0lEQVR4Ae3BsYvWBRzH8ffvw0Pc4PAMEhcJ3WASFHGCU9FwRxId9QyBw0k5CA0OUkIHUkZDCgeFj9DgcOBgQmNwhiB3eIVDy0FCJlJHIFzi8AzP8AwOwtN/8F0eHn6PfD6vV8NzrrfSG1O4cmOdSXz+8Xkqm7c2G55jIqyJsCbCmghrIqyJsCbCWsOM6630xhSu3Fin0r8/YpoerV+ksnlrs2GGibAmwpoIayKsibAmwpoIaw0t6630xhReOX+Bafr9x5NMU3enS2V7b7ehRSKsibAmwpoIayKsibAmwlqHGXfujQNMYrR9l8qnx9eYxMb8USqP/rtIaY9WibAmwpoIayKsibAmwpoIaw1T1lvpjSlcubFOpX9/ROWnlY+o3Ln2NZNYPv0tlYXVOSbR3elS2d7bbZgiEdZEWBNhTYQ1EdZEWBNhraFlvZXemMLjlx9QuXZ8jTad3vqOSnenS2V7b7ehRSKsibAmwpoIayKsibAmwlqHlm3e2mwoXPpgcUyLbl6/SqX7sEtluDSktEerRFgTYU2ENRHWRFgTYU2EtYYZt3js7JjCifm7VD48dYbKzetXqew87FAZLg2pXJufo3L6yVMquxt7DVMkwpoIayKsibAmwpoIayKsNbRs8djZMYV3Ln/CJH47/C/T9PrVI1S2+j0qd851qSz3h1QGo/2GCYiwJsKaCGsirImwJsKaCGsdZtxgq0PlrzN/M4kXvrnAJP6htrA6xywTYU2ENRHWRFgTYU2ENRHWOrTsxPxdKqvnzlB7k8qzx+uUPnuLSTx98DalP3+gstwfUhmM9humSIQ1EdZEWBNhTYQ1EdZEWOvQsq9+uddQOXVyTGH46lEqt9dWmKYXv/yeyuVVZpoIayKsibAmwpoIayKsibDWYcb9/NKIyhK1x0e+oLKwOkfl2R/vU7n35AmV5T6lwWi/oUUirImwJsKaCGsirImwJsJah+fc7bX3KG1sMU0Lq3NUdjf2GmaYCGsirImwJsKaCGsirImw1tCydw8fG1O4vPqUSSz3h1QW5+epLL32jEn0fx1QGYz2G1okwpoIayKsibAmwpoIayKsNcy4gwcOjZnAYLTfMIGDBw6NmcBgtN8ww0RYE2FNhDUR1kRYE2FNhLX/AeVZolAmPRkDAAAAAElFTkSuQmCC", "Y": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAC0UlEQVR4Ae3BsWvUBxzG4c+9/IajdBSnLgVDsyTEVjI0ixG7RSi0UXRwELoUOkSaJeAkVzLZQqEOgkMGg8XN9dDN6QyEQBB6tJCCk3/ADReuf0G/y3Hc73zf5+nQcr2ttQmF2wfPqBzevUPl9sEzKod371DZ661T+ea7Iyr94aDDHImwJsKaCGsirImwJsKaCGsNC+7zf3+jstdbp3Ly600qNy5TOnnxhlqXNhNhTYQ1EdZEWBNhTYQ1EdYa5qy3tTahsL2/SuUvRlRGpxuUVr6idPI7HzMR1kRYE2FNhDUR1kRYE2GtYcGNTjeYqZWfqLw8eMwiE2FNhDUR1kRYE2FNhDUR1hoW3LV7D6m8evqAaVy795DKztULLDIR1kRYE2FNhDUR1kRYE2GtoeVGz4+ovHr6gFnauXqBj5kIayKsibAmwpoIayKsibAmwpoIayKsibAmwpoIayKsibDWsODu7z2h8uiXH6i8PHhM5fW7hsrm8phFJsKaCGsirImwJsKaCGsirDW0XPfWl1T+uEVp6fwtlZXeOpU9aicv3lB5/a6hzURYE2FNhDUR1kRYE2FNhLWGlhs9P6Ky8v3XTON494zpfEbtA20mwpoIayKsibAmwpoIayKsNbTcpzt/UvmH2vj9PpVPHl1kGqPTDUp7T2gzEdZEWBNhTYQ1EdZEWBNhraHlxu/3mcbSeZeZ+uItlc3lMZX+kLkSYU2ENRHWRFgTYU2ENRHWOsxYb2ttQmF7f5XK0nmXRXa8e0bl578/UOkPBx1mSIQ1EdZEWBNhTYQ1EdZEWGuYs6XzLrN0vHtG/D8R1kRYE2FNhDUR1kRYE2Gtw5z1ttYmFLb3V5nGj9+eUtlcHlO5cXnMNO4fdqn0h4MOcyTCmghrIqyJsCbCmghrIqx1aLnrl65MmEJ/OOgwheuXrkyYQn846NBiIqyJsCbCmghrIqyJsCbC2n8253Sc9cxQcgAAAABJRU5ErkJggg==", "P": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAADUklEQVR4Ae3BsWuUdwDG8e/7cJRSMr5IKNcUQihZKlJOC0XESnToYHHo0NHBwVGJm3bqGCqurRRxcSwNaKEcDSgIlaA3BgmC9pB3uMHhKh1K3/4Hvw4vL5f0eT6fikOuXhq29Gg2n1b8j4mwJsKaCGsirImwJsKaCGsVB1y9NGwpuHK6poudvQElk6ahZDafVhxiIqyJsCbCmghrIqyJsCbCWsWC1UvDloIrp2tKdvYG9GnSNHQxm08rDjAR1kRYE2FNhDUR1kRYE2FtwAG3szeg5Psnd+nixMo5nImwJsKaCGsirImwJsKaCGsDFuzipbOUXL5xjZITK+fo4rcfb1By/c59SrYfbFccYiKsibAmwpoIayKsibAmwtqAQ+7Jq1/pYj5+hDMR1kRYE2FNhDUR1kRYE2Gtomf10rClg4uXzlJy+cY1SubjR5Rcv3OfkscPn9LFbD6tOMBEWBNhTYQ1EdZEWBNhTYS1iv+wsTZq6eDz9b9ZpKMnn9HFrdvH6WLSNJTM5tOKgo21UUsH4/3digIR1kRYE2FNhDUR1kRYE2FtsLE2ain47uu/6OLqvXcpmTQNJcP1C5R8tfyIPk2ahpLh+gWKmp8o2VgbtRRsrdZ0scmopUCENRHWRFgTYU2ENRHWRFgb0NE/vw8pm9HFypGXlBw9+YySD//8mJIzN99wmG2+mNGFCGsirImwJsKaCGsirImwNhjv71YUXL03ainYWqVoa7WmZJN+nbn5hkU6trxMydZqTcnmixldjPd3KwpEWBNhTYQ1EdZEWBNhTYS1io421kYtBVurNV18M3iHkk/1ipKjJ5/Rpx8efknJ2+ev6dN4f7eiAxHWRFgTYU2ENRHWRFgTYa2iZxtro5YOtlZrSv448wtd3Lp9nC7e++h9St4+f00X4/3dih6JsCbCmghrIqyJsCbCmghrFQt2/ovzLQWXTv1MycVvP6BkuH6BkpUjLyl5/PApXXx26hNKth9sVyyQCGsirImwJsKaCGsirImwVtGzemnYUnDldE0XO3sDSiZNQxfHlpfp06RpKJnNpxU9EmFNhDUR1kRYE2FNhDUR1ioWrF4atvRoNp9WdFAvDVt6NJtPKxZIhDUR1kRYE2FNhDUR1kRY+xeP3KUksO7quQAAAABJRU5ErkJggg=="};
+// LEVELS-JSON-START
+const LEVELS = [{"buffer": 5, "order": ["R", "B"], "columns": [["R", "R"], ["B", "B"], ["R", "B"]]}, {"buffer": 5, "order": ["R", "B", "G"], "columns": [["R", "B", "R"], ["B", "G", "B"], ["G", "R", "G"]]}, {"buffer": 4, "order": ["B", "G", "R", "Y"], "columns": [["B", "G", "B"], ["G", "R", "G"], ["R", "Y", "R"], ["Y", "B", "Y"]]}, {"buffer": 4, "order": ["R", "G", "B", "Y"], "columns": [["R", "G", "R", "G"], ["G", "B", "G", "B"], ["B", "Y", "B", "Y"], ["Y", "R", "Y", "R"]]}, {"buffer": 4, "order": ["Y", "B", "P", "R", "G"], "columns": [["Y", "B", "Y"], ["B", "P", "B"], ["P", "R", "P"], ["R", "G", "R"], ["G", "Y", "G"]]}, {"buffer": 4, "order": ["G", "R", "B", "Y"], "columns": [["R", "G", "G", "G"], ["R", "R", "Y", "R"], ["B", "B", "Y", "Y"], ["G", "B", "Y", "B"]]}, {"buffer": 4, "order": ["B", "R", "G", "Y"], "columns": [["Y", "R", "B", "R"], ["R", "B", "B", "G"], ["Y", "B", "G", "G"], ["Y", "R", "G", "Y"]]}, {"buffer": 4, "order": ["G", "Y", "R", "B"], "columns": [["G", "G", "R", "B"], ["B", "G", "B", "Y"], ["G", "Y", "R", "R"], ["Y", "B", "R", "Y"]]}, {"buffer": 4, "order": ["Y", "B", "G", "R"], "columns": [["R", "Y", "B", "G"], ["Y", "B", "R", "B"], ["G", "G", "R", "G"], ["R", "Y", "Y", "B"]]}, {"buffer": 4, "order": ["G", "B", "Y", "R"], "columns": [["R", "G", "G", "Y"], ["B", "B", "B", "G"], ["Y", "B", "Y", "R"], ["G", "R", "Y", "R"]]}, {"buffer": 4, "order": ["Y", "G", "P", "R", "B"], "columns": [["B", "G", "R", "Y"], ["G", "G", "B", "B"], ["P", "P", "P", "P"], ["Y", "Y", "R", "R"], ["R", "Y", "B", "G"]]}, {"buffer": 4, "order": ["B", "P", "G", "Y", "R"], "columns": [["R", "B", "B", "B"], ["B", "P", "P", "P"], ["G", "G", "G", "R"], ["Y", "Y", "R", "Y"], ["P", "R", "Y", "G"]]}, {"buffer": 4, "order": ["P", "R", "B", "G", "Y"], "columns": [["P", "P", "G", "P"], ["R", "B", "R", "G"], ["Y", "B", "B", "G"], ["R", "R", "B", "G"], ["Y", "P", "Y", "Y"]]}, {"buffer": 4, "order": ["G", "P", "R", "Y", "B"], "columns": [["P", "P", "G", "G"], ["G", "P", "R", "P"], ["B", "R", "G", "Y"], ["R", "Y", "B", "Y"], ["R", "B", "Y", "B"]]}, {"buffer": 4, "order": ["B", "Y", "R", "G", "P"], "columns": [["B", "R", "B", "Y"], ["Y", "G", "P", "B"], ["B", "Y", "R", "G"], ["G", "Y", "R", "R"], ["G", "P", "P", "P"]]}, {"buffer": 4, "order": ["P", "R", "G", "B", "Y"], "columns": [["P", "P", "P", "G", "P"], ["G", "R", "G", "B", "B"], ["R", "R", "Y", "B", "Y"], ["P", "R", "R", "G", "B"], ["B", "G", "Y", "Y", "Y"]]}, {"buffer": 4, "order": ["Y", "G", "R", "P", "B"], "columns": [["P", "Y", "G", "Y", "Y"], ["B", "G", "G", "P", "G"], ["Y", "R", "B", "R", "R"], ["G", "R", "P", "P", "B"], ["R", "Y", "B", "B", "P"]]}, {"buffer": 4, "order": ["Y", "P", "R", "G", "B"], "columns": [["Y", "Y", "R", "Y", "Y"], ["R", "P", "B", "Y", "P"], ["R", "P", "P", "B", "R"], ["R", "G", "G", "G", "G"], ["P", "B", "B", "G", "B"]]}, {"buffer": 4, "order": ["Y", "B", "R", "P", "G"], "columns": [["R", "Y", "Y", "B", "Y"], ["Y", "R", "G", "B", "B"], ["G", "G", "R", "R", "R"], ["P", "P", "P", "P", "G"], ["P", "Y", "B", "B", "G"]]}, {"buffer": 4, "order": ["Y", "B", "R", "G", "P"], "columns": [["B", "Y", "Y", "P", "Y"], ["Y", "B", "B", "B", "B"], ["Y", "G", "R", "G", "R"], ["R", "G", "R", "R", "G"], ["P", "P", "P", "G", "P"]]}, {"buffer": 4, "order": ["Y", "P", "G", "B", "R"], "columns": [["Y", "Y", "P", "Y", "Y"], ["B", "Y", "R", "R", "R"], ["G", "B", "B", "R", "B"], ["P", "G", "P", "G", "P"], ["G", "P", "B", "G", "R"]]}, {"buffer": 4, "order": ["B", "Y", "P", "G", "R"], "columns": [["P", "B", "B", "B", "Y"], ["Y", "G", "B", "P", "Y"], ["G", "R", "P", "R", "P"], ["G", "R", "G", "R", "G"], ["P", "B", "Y", "Y", "R"]]}, {"buffer": 4, "order": ["B", "Y", "G", "P", "R"], "columns": [["B", "B", "R", "R", "P"], ["Y", "R", "Y", "G", "G"], ["P", "Y", "B", "B", "R"], ["B", "Y", "P", "G", "P"], ["Y", "P", "G", "G", "R"]]}, {"buffer": 4, "order": ["Y", "P", "G", "R", "B"], "columns": [["Y", "P", "R", "P", "B"], ["Y", "Y", "G", "Y", "B"], ["R", "G", "B", "G", "G"], ["P", "P", "G", "R", "R"], ["Y", "P", "B", "R", "B"]]}, {"buffer": 4, "order": ["B", "R", "Y", "G", "P"], "columns": [["R", "Y", "R", "R", "G"], ["B", "B", "G", "B", "R"], ["B", "Y", "B", "Y", "P"], ["G", "R", "G", "Y", "Y"], ["P", "G", "P", "P", "P"]]}, {"buffer": 4, "order": ["P", "G", "Y", "R", "B"], "columns": [["P", "Y", "G", "B", "P", "P"], ["P", "P", "G", "G", "G", "G"], ["Y", "P", "G", "R", "B", "R"], ["B", "Y", "R", "R", "R", "B"], ["Y", "Y", "B", "Y", "R", "B"]]}, {"buffer": 4, "order": ["P", "B", "Y", "R", "G"], "columns": [["G", "Y", "R", "P", "P", "P"], ["P", "B", "B", "B", "B", "R"], ["Y", "Y", "Y", "Y", "Y", "G"], ["P", "P", "G", "R", "R", "R"], ["B", "B", "R", "G", "G", "G"]]}, {"buffer": 4, "order": ["B", "P", "G", "R", "Y"], "columns": [["B", "P", "B", "B", "B", "Y"], ["G", "G", "P", "R", "P", "P"], ["G", "Y", "R", "G", "G", "R"], ["B", "B", "R", "G", "Y", "Y"], ["P", "P", "R", "R", "Y", "Y"]]}, {"buffer": 4, "order": ["Y", "B", "R", "P", "G"], "columns": [["B", "R", "Y", "Y", "G", "B"], ["Y", "Y", "Y", "R", "B", "B"], ["B", "Y", "B", "R", "R", "R"], ["P", "P", "P", "P", "G", "P"], ["P", "G", "R", "G", "G", "G"]]}, {"buffer": 4, "order": ["G", "B", "R", "Y", "P"], "columns": [["B", "Y", "P", "P", "P", "Y"], ["B", "B", "G", "Y", "R", "R"], ["G", "R", "B", "G", "G", "Y"], ["R", "Y", "B", "R", "Y", "R"], ["G", "G", "P", "B", "P", "P"]]}, {"buffer": 4, "order": ["P", "R", "Y", "G", "B"], "columns": [["R", "P", "R", "R", "P", "G"], ["P", "R", "Y", "B", "Y", "R"], ["R", "P", "Y", "G", "Y", "B"], ["P", "B", "Y", "G", "G", "G"], ["P", "W", "G", "B", "B", "B"]]}, {"buffer": 4, "order": ["R", "B", "P", "Y", "G"], "columns": [["B", "R", "W", "B", "R", "R"], ["R", "R", "R", "P", "P", "G"], ["Y", "G", "G", "P", "P", "Y"], ["P", "Y", "Y", "Y", "Y", "G"], ["P", "G", "B", "B", "B", "G"]]}, {"buffer": 4, "order": ["B", "P", "Y", "G", "R"], "columns": [["B", "B", "B", "P", "B", "R"], ["P", "B", "P", "Y", "Y", "Y"], ["P", "Y", "R", "G", "Y", "Y"], ["B", "P", "G", "P", "G", "W"], ["R", "G", "G", "R", "R", "R"]]}, {"buffer": 4, "order": ["Y", "B", "P", "G", "R"], "columns": [["Y", "Y", "B", "Y", "B", "P"], ["P", "B", "G", "B", "P", "G"], ["Y", "B", "R", "P", "G", "P"], ["B", "P", "W", "Y", "G", "R"], ["R", "G", "G", "R", "R", "R"]]}, {"buffer": 4, "order": ["R", "Y", "G", "P", "B"], "columns": [["G", "Y", "R", "R", "P", "R"], ["Y", "Y", "P", "G", "Y", "W"], ["Y", "B", "G", "G", "P", "B"], ["R", "Y", "R", "R", "P", "G"], ["G", "P", "B", "B", "P", "B"]]}, {"buffer": 4, "order": ["B", "Y", "P", "G", "R"], "columns": [["R", "G", "B", "Y", "Y", "R"], ["B", "B", "P", "Y", "Y", "W"], ["G", "P", "P", "P", "P", "P"], ["R", "R", "G", "G", "G", "R"], ["Y", "B", "B", "Y", "B", "R"]]}, {"buffer": 4, "order": ["Y", "R", "G", "P", "B"], "columns": [["R", "R", "Y", "Y", "R", "R"], ["Y", "Y", "R", "R", "P", "G"], ["G", "Y", "W", "B", "P", "G"], ["G", "B", "P", "P", "B", "P"], ["G", "Y", "P", "B", "B", "B"]]}, {"buffer": 4, "order": ["G", "Y", "B", "P", "R"], "columns": [["B", "G", "P", "G", "Y", "R"], ["Y", "R", "G", "G", "G", "R"], ["Y", "Y", "R", "B", "B", "R"], ["W", "B", "P", "P", "P", "R"], ["G", "P", "Y", "B", "B", "P"]]}, {"buffer": 4, "order": ["G", "B", "Y", "P", "R"], "columns": [["G", "Y", "G", "B", "P", "R"], ["G", "B", "B", "Y", "G", "Y"], ["G", "B", "B", "Y", "B", "R"], ["P", "R", "P", "R", "P", "P"], ["G", "Y", "R", "W", "P", "R"]]}, {"buffer": 4, "order": ["P", "R", "G", "B", "Y"], "columns": [["P", "P", "P", "R", "B", "G"], ["R", "R", "Y", "R", "G", "Y"], ["B", "R", "B", "G", "B", "B"], ["R", "P", "P", "P", "Y", "B"], ["G", "W", "G", "Y", "Y", "Y"]]}, {"buffer": 4, "order": ["G", "P", "R", "Y", "B"], "columns": [["G", "R", "W", "P", "G", "P", "G"], ["G", "G", "R", "P", "P", "R", "R"], ["Y", "B", "P", "R", "Y", "R", "R"], ["B", "Y", "B", "Y", "Y", "Y", "Y"], ["G", "P", "P", "B", "B", "B", "B"]]}, {"buffer": 4, "order": ["Y", "G", "R", "P", "B"], "columns": [["Y", "Y", "G", "P", "Y", "G", "R"], ["Y", "Y", "R", "R", "G", "P", "B"], ["G", "R", "B", "R", "R", "P", "P"], ["B", "P", "B", "P", "P", "B", "B"], ["G", "Y", "W", "G", "R", "G", "B"]]}, {"buffer": 4, "order": ["B", "G", "R", "P", "Y"], "columns": [["P", "B", "B", "B", "G", "G", "R"], ["B", "B", "B", "B", "G", "G", "R"], ["G", "G", "R", "R", "R", "R", "P"], ["Y", "R", "G", "P", "Y", "P", "Y"], ["Y", "P", "P", "Y", "P", "Y", "W"]]}, {"buffer": 4, "order": ["R", "Y", "G", "B", "P"], "columns": [["Y", "R", "R", "Y", "G", "R", "R"], ["R", "Y", "R", "G", "Y", "G", "P"], ["R", "G", "B", "G", "B", "W", "P"], ["Y", "G", "B", "B", "P", "P", "B"], ["Y", "B", "B", "Y", "P", "P", "P"]]}, {"buffer": 4, "order": ["P", "R", "Y", "B", "G"], "columns": [["Y", "P", "P", "P", "P", "B", "Y"], ["P", "R", "B", "R", "B", "R", "Y"], ["R", "Y", "Y", "B", "G", "G", "B"], ["R", "R", "P", "P", "Y", "R", "Y"], ["G", "B", "G", "B", "G", "W", "G"]]}, {"buffer": 4, "order": ["R", "G", "Y", "B", "P"], "columns": [["R", "R", "G", "R", "R", "B", "P"], ["R", "G", "Y", "R", "G", "P", "P"], ["G", "G", "B", "G", "Y", "Y", "Y"], ["G", "R", "Y", "Y", "B", "Y", "P"], ["B", "B", "B", "W", "P", "P", "P"]]}, {"buffer": 4, "order": ["B", "R", "P", "Y", "G"], "columns": [["P", "R", "B", "B", "R", "Y", "G"], ["B", "B", "G", "R", "P", "W", "G"], ["B", "B", "R", "R", "R", "P", "P"], ["G", "Y", "Y", "Y", "G", "Y", "G"], ["R", "B", "P", "Y", "P", "G", "Y"]]}, {"buffer": 4, "order": ["P", "G", "Y", "R", "B"], "columns": [["R", "P", "P", "W", "P", "P", "G"], ["Y", "G", "G", "G", "G", "G", "R"], ["Y", "P", "B", "Y", "Y", "R", "Y"], ["R", "Y", "Y", "B", "B", "R", "R"], ["G", "P", "R", "B", "B", "B", "B"]]}, {"buffer": 4, "order": ["B", "R", "Y", "G", "P"], "columns": [["B", "Y", "Y", "B", "B", "B", "P"], ["B", "R", "R", "B", "R", "Y", "P"], ["R", "R", "R", "Y", "R", "P", "P"], ["Y", "Y", "G", "P", "G", "W", "P"], ["B", "G", "G", "G", "G", "Y", "G"]]}, {"buffer": 4, "order": ["B", "R", "G", "P", "Y"], "columns": [["P", "B", "R", "B", "B", "R", "G"], ["B", "R", "B", "G", "G", "R", "R"], ["B", "R", "B", "P", "G", "P", "Y"], ["G", "R", "P", "Y", "P", "P", "Y"], ["P", "G", "G", "Y", "W", "Y", "Y"]]}, {"buffer": 4, "order": ["R", "G", "P", "Y", "B"], "columns": [["R", "R", "W", "R", "B", "R", "R"], ["P", "G", "G", "G", "G", "G", "B"], ["G", "R", "Y", "P", "Y", "P", "P"], ["R", "P", "P", "W", "B", "B", "Y"], ["P", "Y", "Y", "Y", "B", "B", "B"]]}, {"buffer": 4, "order": ["Y", "R", "G", "B", "P"], "columns": [["R", "Y", "R", "Y", "Y", "R", "P"], ["Y", "R", "Y", "G", "R", "B", "R"], ["G", "B", "W", "P", "G", "G", "W"], ["Y", "Y", "G", "R", "P", "B", "B"], ["G", "B", "B", "B", "P", "P", "P"]]}, {"buffer": 4, "order": ["G", "Y", "R", "P", "B"], "columns": [["G", "G", "R", "Y", "Y", "R", "R"], ["G", "G", "Y", "P", "Y", "Y", "B"], ["B", "P", "P", "R", "R", "R", "B"], ["W", "Y", "B", "P", "B", "P", "B"], ["Y", "W", "G", "G", "P", "P", "B"]]}, {"buffer": 4, "order": ["P", "R", "B", "G", "Y"], "columns": [["P", "B", "R", "R", "R", "P", "P"], ["P", "W", "B", "R", "Y", "G", "G"], ["P", "P", "R", "Y", "B", "B", "B"], ["P", "G", "B", "Y", "B", "G", "Y"], ["W", "R", "G", "G", "Y", "Y", "Y"]]}, {"buffer": 4, "order": ["G", "B", "P", "Y", "R"], "columns": [["G", "P", "B", "G", "B", "W", "R"], ["G", "G", "B", "B", "B", "Y", "R"], ["G", "P", "P", "P", "W", "R", "Y"], ["G", "B", "Y", "G", "Y", "Y", "Y"], ["B", "R", "Y", "R", "P", "R", "R"]]}, {"buffer": 3, "order": ["G", "P", "Y", "B", "R"], "columns": [["G", "G", "G", "W", "W", "G", "P"], ["P", "P", "P", "Y", "P", "P", "B"], ["Y", "P", "R", "Y", "Y", "R", "Y"], ["G", "G", "Y", "B", "B", "B", "B"], ["B", "R", "B", "R", "R", "R", "R"]]}, {"buffer": 3, "order": ["R", "Y", "G", "B", "P"], "columns": [["R", "Y", "G", "Y", "R", "R", "R"], ["W", "G", "Y", "Y", "Y", "P", "B"], ["R", "R", "B", "W", "G", "G", "P"], ["B", "B", "B", "P", "P", "B", "B"], ["Y", "G", "Y", "G", "P", "P", "P"]]}, {"buffer": 3, "order": ["Y", "G", "P", "R", "B"], "columns": [["R", "G", "Y", "Y", "W", "Y", "G"], ["Y", "G", "Y", "Y", "G", "P", "B"], ["R", "P", "R", "P", "P", "P", "W"], ["P", "G", "B", "R", "R", "R", "B"], ["G", "G", "P", "B", "B", "B", "B"]]}, {"buffer": 3, "order": ["B", "G", "R", "Y", "P"], "columns": [["B", "R", "G", "B", "B", "Y", "R"], ["B", "R", "W", "R", "G", "G", "G"], ["G", "B", "R", "Y", "P", "R", "R"], ["B", "B", "G", "Y", "P", "Y", "Y"], ["Y", "P", "Y", "P", "P", "W", "P"]]}, {"buffer": 3, "order": ["P", "Y", "G", "R", "B"], "columns": [["Y", "P", "P", "Y", "G", "R", "B"], ["Y", "P", "Y", "W", "B", "R", "Y"], ["G", "R", "G", "G", "G", "R", "R"], ["P", "P", "P", "W", "G", "R", "R"], ["P", "Y", "B", "B", "B", "B", "B"]]}];
+// LEVELS-JSON-END
+
+let levelIndex = 0;
+let state = null;
+let history = [];
+let completed = new Set(JSON.parse(localStorage.getItem("bufferSortDone") || "[]"));
+let soundOn = true;
+let audioCtx = null;
+
+const $ = id => document.getElementById(id);
+
+function totals(level) {
+  const t = {};
+  level.columns.flat().forEach(c => t[c] = (t[c] || 0) + 1);
+  return t;
+}
+
+function newState(i) {
+  const level = LEVELS[i];
+  const t = totals(level);
+  return {
+    columns: level.columns.map(c => [...c]),
+    buffer: [],
+    boxIndex: 0,
+    remaining: t[level.order[0]],
+    sorted: 0,
+    total: level.columns.flat().length,
+    moves: 0,
+    score: 0,
+    streak: 0,
+    over: false,
+    totals: t
+  };
+}
+
+function snapshot() {
+  return JSON.stringify({ state, historyLength: history.length });
+}
+
+function glossy(k) {
+  if (k === "W") return "conic-gradient(from 210deg, #ff5d73, #ffd166, #2ee6a8, #4da3ff, #b388ff, #ff5d73)";
+  const c = COLORS[k];
+  return "radial-gradient(circle at 32% 26%, " + c.light + " 0%, " + c.bg + " 52%, " + c.dark + " 100%)";
+}
+const FACES = ["◕‿◕", "•‿•", "◠‿◠", "•ᴗ•", "◕ᴗ◕"];
+function faceFor(k) { return k === "W" ? "✦" : FACES["RBGYP".indexOf(k) % FACES.length]; }
+function burst(n = 36) {
+  const box = $("confetti");
+  const palette = Object.values(COLORS).map(c => c.bg);
+  for (let i = 0; i < n; i++) {
+    const bit = document.createElement("div");
+    bit.className = "confetti-bit";
+    bit.style.left = Math.random() * 100 + "%";
+    bit.style.background = palette[i % palette.length];
+    bit.style.animationDelay = (Math.random() * 0.25) + "s";
+    bit.style.transform = "rotate(" + Math.random() * 360 + "deg)";
+    box.appendChild(bit);
+    setTimeout(() => bit.remove(), 1700);
+  }
+}
+function floatCheck(text) {
+  const el = document.createElement("div");
+  el.className = "float-check";
+  el.textContent = text;
+  document.querySelector(".game").appendChild(el);
+  setTimeout(() => el.remove(), 850);
+}
+const CAST_LINES = {
+  happy: ["Nice!", "Yes! Keep going!", "That's the one!", "Smooth!"],
+  party: ["BOX COMPLETE!", "We did it!", "Sparkle time!", "Level energy!"],
+  worried: ["Careful... shelf's tight!", "Uh oh, think!", "One slot left..."],
+  sad: ["Jammed...", "So close. Retry?", "Order is everything..."],
+  buffer: ["Hmm, that waits.", "Parked in the buffer.", "Not yet, friend."]
+};
+let moodTimer = null, lineIndex = 0;
+function setMood(mood, line, holdMs) {
+  document.body.className = mood ? "mood-" + mood : "";
+  const speech = $("speech");
+  if (line) { speech.textContent = line; speech.classList.add("show"); }
+  clearTimeout(moodTimer);
+  moodTimer = setTimeout(() => {
+    speech.classList.remove("show");
+    refreshAmbientMood();
+  }, holdMs || 1400);
+}
+function say(kind) {
+  const lines = CAST_LINES[kind];
+  return lines[(lineIndex++) % lines.length];
+}
+function refreshAmbientMood() {
+  if (!state || state.over) return;
+  const level = LEVELS[levelIndex];
+  if (state.buffer.length >= effectiveBuffer() - 1) {
+    document.body.className = "mood-worried";
+    const speech = $("speech");
+    speech.textContent = say("worried"); speech.classList.add("show");
+  } else {
+    document.body.className = "";
+    $("speech").classList.remove("show");
+  }
+}
+const PAR_MOVES = [6, 9, 12, 16, 15, 16, 16, 16, 16, 16, 20, 20, 20, 20, 20, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 35, 35, 35, 35, 35, 35, 35, 35, 35, 35, 35, 35, 35, 35, 35, 35, 35, 35, 35, 35];
+function comboWord(text) {
+  const el = $("combo");
+  el.textContent = text;
+  el.classList.remove("show");
+  void el.offsetWidth;
+  el.classList.add("show");
+}
+const FTUE = [
+  { phase: "Tutorial", coach: "<b>Tutorial:</b> Fill the jar. Tap a glowing <b>Ruby</b> gem — matching gems sort in. Follow the pointing hand!" },
+  { phase: "Onboarding", coach: "<b>Onboarding:</b> Gems that don't match wait on the <b>Jam Shelf</b>. Finish a jar and shelved gems of the next type sort themselves. Watch the shelf!" },
+  { phase: "Sunrise Shelf", coach: "<b>Sunrise Shelf:</b> Jam Shelf shrinks to <b>4 slots</b> and four gem types join. Plan your taps — order is everything now." },
+  { phase: "Sunrise Shelf", coach: null },
+  { phase: "Sunrise Shelf", coach: null }
+];
+let coachSeen = new Set(JSON.parse(localStorage.getItem("bufferSortCoach") || "[]"));
+function showCoach() {
+  const coach = $("coach");
+  const EXPANSION_COACH = {
+    30: "<b>Chapter 2 — Crystal Deep:</b> deeper columns, and a new friend: the rainbow <b>Rainbow Jam ✦</b> sorts into any jar as a bonus. Tap it whenever it surfaces!",
+    55: "<b>Deep end:</b> Jam Shelf shrinks to <b>3 slots</b>. Every tap is a commitment now."
+  };
+  const ftue = FTUE[levelIndex] || {
+    phase: levelIndex < 30 ? "Sunrise Shelf" : "Crystal Deep",
+    coach: EXPANSION_COACH[levelIndex] || null
+  };
+  $("phaseText").textContent = "Level " + (levelIndex + 1) + " / " + LEVELS.length + " · " + ftue.phase;
+  $("prevLevel").disabled = levelIndex === 0;
+  $("nextLevel").disabled = levelIndex === LEVELS.length - 1;
+  if (ftue.coach && !coachSeen.has(levelIndex)) {
+    coach.innerHTML = ftue.coach + '<br><button id="coachBtn">Got it — play!</button>';
+    coach.classList.add("show");
+    $("coachBtn").addEventListener("click", dismissCoach);
+  } else {
+    coach.classList.remove("show");
+    coach.innerHTML = "";
+  }
+}
+function dismissCoach() {
+  coachSeen.add(levelIndex);
+  localStorage.setItem("bufferSortCoach", JSON.stringify([...coachSeen]));
+  $("coach").classList.remove("show");
+}
+/* --- Lesson 5: local funnel metrics (no server, localStorage only) --- */
+const todayKey = () => new Date().toISOString().slice(0, 10);
+let stats = JSON.parse(localStorage.getItem("bufferSortStats") || "null") ||
+  { firstDay: todayKey(), activeDays: [], sessions: 0, levels: {}, events: [] };
+stats.sessions++;
+if (!stats.activeDays.includes(todayKey())) stats.activeDays.push(todayKey());
+let attemptActive = false, attemptStart = 0;
+function saveStats() { localStorage.setItem("bufferSortStats", JSON.stringify(stats)); }
+function levelStats(i) {
+  return stats.levels[i] || (stats.levels[i] =
+    { attempts: 0, wins: 0, fails: 0, abandons: 0, undos: 0, bestMoves: null, bestTimeMs: null, totalTimeMs: 0 });
+}
+function logEvent(type, data) {
+  stats.events.push({ t: Date.now(), type, level: levelIndex + 1, ...data });
+  if (stats.events.length > 500) stats.events = stats.events.slice(-500);
+  saveStats();
+}
+function attemptBegin() {
+  if (attemptActive) return;
+  attemptActive = true; attemptStart = Date.now();
+  levelStats(levelIndex).attempts++;
+  logEvent("attempt_start", {});
+}
+function attemptEnd(result) {
+  if (!attemptActive) return;
+  const ms = Date.now() - attemptStart;
+  const ls = levelStats(levelIndex);
+  ls.totalTimeMs += ms;
+  if (result === "win") {
+    ls.wins++;
+    if (ls.bestMoves === null || state.moves < ls.bestMoves) ls.bestMoves = state.moves;
+    if (ls.bestTimeMs === null || ms < ls.bestTimeMs) ls.bestTimeMs = ms;
+  } else if (result === "fail") ls.fails++;
+  else ls.abandons++;
+  attemptActive = false;
+  if (result === "win") {
+    meta.coins += 20 + meta.streak * 5;
+    meta.winsSinceAd++;
+    meta.streak++;
+    if (meta.streak > meta.best) meta.best = meta.streak;
+  } else {
+    meta.streak = 0;
+  }
+  saveMeta();
+  logEvent("attempt_" + result, { moves: state.moves, ms, streak: meta.streak });
+}
+saveStats();
+/* --- Lesson 6: Jam Streak — losable in-loop advantage (guide rule) ---
+   Win levels back-to-back to build the streak. Streak 3+ grants a Prism
+   Buffer (+1 slot) inside the loop; streak 5+ doubles score. Jam or quit
+   mid-attempt and the streak — and the advantage — is gone. */
+let meta = JSON.parse(localStorage.getItem("bufferSortMeta") || "null") ||
+  { streak: 0, best: 0, coins: 100, shields: 0, removeAds: false, winsSinceAd: 0 };
+meta.coins = meta.coins ?? 100; meta.shields = meta.shields ?? 0;
+meta.removeAds = meta.removeAds ?? false; meta.winsSinceAd = meta.winsSinceAd ?? 0;
+let revivedThisLevel = false;
+function renderWallet() {
+  $("wallet").textContent = "🪙 " + meta.coins + " Jam Coins" +
+    (meta.shields ? " · 🛡 ×" + meta.shields : "") +
+    (meta.removeAds ? " · 🚫 Ads off" : "");
+}
+function saveMeta() { localStorage.setItem("bufferSortMeta", JSON.stringify(meta)); }
+function prismBonus() { return meta.streak >= 3 ? 1 : 0; }
+function effectiveBuffer() { return LEVELS[levelIndex].buffer + prismBonus(); }
+function scoreMultiplier() { return meta.streak >= 5 ? 2 : 1; }
+function renderStreak() {
+  const el = $("streakChip");
+  if (meta.streak === 0) {
+    el.innerHTML = "Win levels back-to-back to build a 🔥 Jam Streak — 3 in a row earns +1 buffer slot.";
+  } else if (meta.streak < 3) {
+    el.innerHTML = "🔥 Streak ×" + meta.streak + " — " + (3 - meta.streak) + " more win" +
+      (3 - meta.streak > 1 ? "s" : "") + " for the Jam Jar (+1 slot). Don't jam!";
+  } else {
+    el.innerHTML = '<span class="bonus">🔥 Streak ×' + meta.streak + " · Jam Jar active (+1 slot)" +
+      (meta.streak >= 5 ? " · Score ×2" : " · " + (5 - meta.streak) + " to Score ×2") + "</span>";
+  }
+}
+function renderStats() {
+  const panel = $("statsPanel");
+  const rows = Object.keys(stats.levels).map(Number).sort((a, b) => a - b);
+  const totalAttempts = rows.reduce((n, i) => n + stats.levels[i].attempts, 0);
+  const totalWins = rows.reduce((n, i) => n + stats.levels[i].wins, 0);
+  const furthest = rows.length ? Math.max(...rows) + 1 : 0;
+  const dayN = Math.round((new Date(todayKey()) - new Date(stats.firstDay)) / 86400000);
+  let html = "<h3>📊 Funnel — your playtest data</h3>" +
+    "<div>Sessions: <b>" + stats.sessions + "</b> · Active days: <b>" + stats.activeDays.length +
+    "</b> (today is day " + dayN + " since first play)</div>" +
+    "<div>🔥 Jam Streak: <b>" + meta.streak + "</b> · Best streak: <b>" + meta.best + "</b></div>" +
+    "<div>Attempts: <b>" + totalAttempts + "</b> · Wins: <b>" + totalWins +
+    "</b> · Win rate: <b>" + (totalAttempts ? Math.round(totalWins / totalAttempts * 100) : 0) +
+    "%</b> · Furthest level reached: <b>" + furthest + " / " + LEVELS.length + "</b></div>" +
+    "<div style='margin:8px 0 4px'><b>Per level</b> (bar = win rate)</div>";
+  if (!rows.length) html += "<div>No attempts yet — play a level, then check back.</div>";
+  for (const i of rows) {
+    const ls = stats.levels[i];
+    const rate = ls.attempts ? Math.round(ls.wins / ls.attempts * 100) : 0;
+    const stuck = ls.attempts >= 3 && rate < 40;
+    html += '<div class="row"><span class="lv">Lv ' + (i + 1) + '</span>' +
+      '<span class="barwrap"><span class="barfill" style="display:block;width:' + rate + '%"></span></span>' +
+      '<span class="meta">' + ls.wins + "/" + ls.attempts + " wins" +
+      (ls.fails ? " · " + ls.fails + " jams" : "") +
+      (ls.abandons ? " · " + ls.abandons + " quit" : "") +
+      (ls.bestTimeMs ? " · best " + Math.round(ls.bestTimeMs / 1000) + "s" : "") +
+      (stuck ? ' <span class="warn">← funnel leak</span>' : "") + "</span></div>";
+  }
+  html += "<div style='margin-top:8px;opacity:.75'>Guide read: a level where win rate craters is where players quit. " +
+    "Early-level leaks = FTUE problem. Late leaks = difficulty/content problem.</div>" +
+    '<button id="exportStats">Copy data (JSON)</button><button id="resetStats">Reset stats</button>';
+  panel.innerHTML = html;
+  $("exportStats").addEventListener("click", () => {
+    navigator.clipboard && navigator.clipboard.writeText(JSON.stringify(stats, null, 2));
+    $("exportStats").textContent = "Copied ✓";
+  });
+  $("resetStats").addEventListener("click", () => {
+    localStorage.removeItem("bufferSortStats");
+    stats = { firstDay: todayKey(), activeDays: [todayKey()], sessions: 1, levels: {}, events: [] };
+    saveStats(); renderStats();
+  });
+}
+function buildCast() {
+  const stage = document.querySelector(".stage");
+  Object.keys(SPRITES).forEach(k => {
+    const img = document.createElement("img");
+    img.className = "mascot m-" + k;
+    img.dataset.color = k;
+    img.src = SPRITES[k];
+    img.alt = "";
+    stage.appendChild(img);
+  });
+}
+function markActiveMascot() {
+  document.querySelectorAll(".mascot").forEach(m =>
+    m.classList.toggle("active", !state.over && m.dataset.color === currentColor()));
+}
+function currentColor() {
+  return LEVELS[levelIndex].order[state.boxIndex];
+}
+
+function beep(freq, dur = 0.09, type = "sine", gain = 0.12) {
+  if (!soundOn) return;
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(gain, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    o.connect(g).connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + dur);
+  } catch (e) { /* sound is optional */ }
+}
+
+function advanceBoxes() {
+  // After a box fills, open the next one and auto-sort shelved gems of that color.
+  const level = LEVELS[levelIndex];
+  let cleared = 0;
+  while (state.boxIndex < level.order.length && state.remaining === 0) {
+    state.boxIndex++;
+    if (state.boxIndex >= level.order.length) break;
+    state.remaining = state.totals[currentColor()];
+    let i;
+    while (state.remaining > 0 && (i = state.buffer.indexOf(currentColor())) !== -1) {
+      state.buffer.splice(i, 1);
+      state.remaining--;
+      state.sorted++;
+      cleared++;
+    }
+  }
+  return cleared;
+}
+
+function isJammed() {
+  const level = LEVELS[levelIndex];
+  if (state.buffer.length < effectiveBuffer()) return false;
+  const color = currentColor();
+  return !state.columns.some(col => col[0] === color || col[0] === "W");
+}
+
+function tap(colIndex) {
+  if (!state || state.over) return;
+  attemptBegin();
+  if ($("coach").classList.contains("show")) dismissCoach();
+  const col = state.columns[colIndex];
+  if (!col || col.length === 0) return;
+  const piece = col[0];
+  const level = LEVELS[levelIndex];
+
+  if (piece !== "W" && piece !== currentColor() && state.buffer.length >= effectiveBuffer()) {
+    setHint("Jam Shelf is full — tap a matching gem, or undo.");
+    beep(160, 0.15, "square", 0.06);
+    return;
+  }
+
+  history.push(JSON.stringify(state));
+  const boxBefore = state.boxIndex;
+  col.shift();
+  state.moves++;
+
+  if (piece === "W") {
+    state.sorted++;
+    state.streak++;
+    state.score += 250 * scoreMultiplier();
+    beep(1180, 0.18, "triangle");
+    burst(24);
+    comboWord("RAINBOW JAM! ✦");
+    setMood("party", "A Rainbow Jam! It sorts anywhere!", 1800);
+    setHint("Rainbow Jam sorted as a bonus — the jar still wants its " +
+      COLORS[currentColor()].name.toLowerCase() + " gems.");
+  } else if (piece === currentColor()) {
+    state.remaining--;
+    state.sorted++;
+    state.streak++;
+    state.score += (60 + state.streak * 20) * scoreMultiplier();
+    beep(620 + state.sorted * 18, 0.09, "sine");
+    $("target").classList.add("pop");
+    setTimeout(() => $("target").classList.remove("pop"), 160);
+    const cleared = advanceBoxes();
+    floatCheck(cleared > 0 ? "+" + (cleared + 1) + " ✓" : "✓");
+    if (state.boxIndex > boxBefore) {
+      burst(30); setMood("party", say("party"), 1600);
+      state.score += (300 + cleared * 120) * scoreMultiplier();
+      comboWord(cleared >= 2 ? "PRISMATIC!" : "RADIANT!");
+    } else {
+      setMood("happy", say("happy"), 900);
+      if (state.streak === 3) comboWord("BRILLIANT!");
+      if (state.streak === 5) comboWord("RADIANT!");
+      if (state.streak >= 7) comboWord("PRISMATIC!");
+    }
+    if (cleared > 0) {
+      setHint("Jar complete — " + cleared + " shelved gem" + (cleared > 1 ? "s" : "") + " sorted!");
+      beep(880, 0.14, "triangle");
+    } else if (state.boxIndex < level.order.length) {
+      setHint("Nice. Keep filling the " + COLORS[currentColor()].name.toLowerCase() + " box.");
+    }
+  } else {
+    state.buffer.push(piece);
+    state.streak = 0;
+    beep(330, 0.08, "triangle", 0.08);
+    if (state.buffer.length >= effectiveBuffer() - 1) setMood("worried", say("worried"), 1600);
+    else setMood("", say("buffer"), 900);
+    setHint(COLORS[piece].name + " waits on the Jam Shelf. Find " + COLORS[currentColor()].name.toLowerCase() + ".");
+  }
+
+  if (state.boxIndex >= level.order.length) {
+    state.over = true;
+    attemptEnd("win");
+    completed.add(levelIndex);
+    localStorage.setItem("bufferSortDone", JSON.stringify([...completed]));
+    render();
+    burst(80);
+    setMood("party", "LEVEL SORTED! 🎉", 3200);
+    showOverlay(true);
+    beep(784, 0.16, "triangle"); setTimeout(() => beep(1047, 0.22, "triangle"), 140);
+    return;
+  }
+
+  if (isJammed()) {
+    if (meta.shields > 0) {
+      meta.shields--; saveMeta(); renderWallet();
+      state.buffer = [];
+      comboWord("🛡 SHIELD SAVE!");
+      setMood("party", "Shield saved your streak!", 2200);
+      setHint("Streak Shield used — Jam Shelf cleared, streak safe. Keep sorting!");
+      logEvent("shield_save", { streak: meta.streak });
+      render();
+      return;
+    }
+    state.over = true;
+    render();
+    setMood("sad", say("sad"), 3200);
+    showOverlay(false);
+    beep(196, 0.25, "sawtooth", 0.07);
+    return;
+  }
+  render();
+}
+
+function setHint(text) { $("hint").textContent = text; }
+
+function revive(source) {
+  state.buffer = [];
+  state.over = false;
+  revivedThisLevel = true;
+  $("overlay").classList.remove("show");
+  comboWord("REVIVED! ✦");
+  setMood("party", "Back in the jam!", 2000);
+  setHint("Jam Shelf cleared — streak ×" + meta.streak + " survives. Keep sorting!");
+  logEvent("revive", { source, streak: meta.streak });
+  renderWallet(); renderStreak(); render();
+}
+function showOverlay(won) {
+  const last = levelIndex === LEVELS.length - 1;
+  $("overlayTitle").textContent = won ? (last ? "All levels sorted! 🎉" : "Level sorted! 🎉") : "Jammed!";
+  const par = PAR_MOVES[levelIndex];
+  const stars = !won ? 0 : state.moves <= par + 2 ? 3 : state.moves <= par + 6 ? 2 : 1;
+  $("overlayStars").textContent = won ? "★".repeat(stars) + "☆".repeat(3 - stars) : "";
+  $("overlayStars").style.color = "#ffd166";
+  $("overlayText").textContent = won
+    ? "Score " + state.score + " · sorted in " + state.moves + " moves (par " + par + "). 🔥 Streak ×" + meta.streak + (meta.streak === 3 ? " — Jam Jar unlocked! +1 slot next level." : meta.streak === 5 ? " — Score ×2 unlocked!" : ".") + " " + (last ? "That's the build — tell Henchmen how it felt." : "Ready for the next one?")
+    : "The Jam Shelf filled with no matching gem on top. Streak lost — rebuild it. Order is everything.";
+  $("overlayBtn").textContent = won ? (last ? "Play level 1 again" : "Next level →") : "Try again";
+  const canRevive = !won && !revivedThisLevel;
+  $("reviveRow").hidden = !canRevive;
+  if (canRevive) {
+    $("reviveCoinBtn").disabled = meta.coins < 50;
+    $("reviveCoinBtn").textContent = "🪙 Revive · 50 (have " + meta.coins + ")";
+    $("reviveAdBtn").disabled = false;
+    $("reviveAdBtn").textContent = "▶ Watch ad — revive free (test)";
+    $("reviveAdBtn").onclick = () => {
+      $("reviveAdBtn").disabled = true;
+      let left = 3;
+      $("reviveAdBtn").textContent = "▶ Ad playing… " + left;
+      const tick = setInterval(() => {
+        left--;
+        if (left <= 0) { clearInterval(tick); revive("rewarded_ad"); }
+        else $("reviveAdBtn").textContent = "▶ Ad playing… " + left;
+      }, 700);
+    };
+    $("reviveCoinBtn").onclick = () => {
+      if (meta.coins < 50) return;
+      meta.coins -= 50; saveMeta();
+      revive("coins");
+    };
+  }
+  $("overlayBtn").onclick = () => {
+    $("overlay").classList.remove("show");
+    if (won) {
+      if (!meta.removeAds && levelIndex >= 5 && meta.winsSinceAd >= 5) {
+        meta.winsSinceAd = 0; saveMeta();
+        logEvent("interstitial_shown", {});
+        setHint("📺 (Test interstitial ad — Remove Ads in the Shop turns these off.)");
+      }
+      startLevel(last ? 0 : levelIndex + 1);
+    } else {
+      attemptEnd("fail");
+      startLevel(levelIndex);
+    }
+  };
+  $("overlay").classList.add("show");
+  renderStreak();
+}
+
+function render() {
+  const level = LEVELS[levelIndex];
+  // Level buttons
+  $("levels").innerHTML = LEVELS.map((_, i) =>
+    '<button data-level="' + i + '" class="' + (i === levelIndex ? "active" : "") + (completed.has(i) ? " done" : "") + '">' + (completed.has(i) ? "✓ " : "") + (i + 1) + "</button>"
+  ).join("");
+  document.querySelectorAll("#levels button").forEach(b =>
+    b.addEventListener("click", () => startLevel(Number(b.dataset.level))));
+
+  $("bar").style.width = (state.total ? (state.sorted / state.total) * 100 : 0) + "%";
+  $("sorted").textContent = "Sorted " + state.sorted + "/" + state.total;
+  $("moves").textContent = "Moves " + state.moves;
+  $("score").textContent = "Score " + state.score;
+  $("undo").disabled = history.length === 0;
+
+  markActiveMascot();
+  // Target box
+  if (state.boxIndex < level.order.length) {
+    document.body.style.background =
+      "radial-gradient(85% 60% at 50% 0%, " + COLORS[currentColor()].bg + "66 0%, transparent 62%)," +
+      "linear-gradient(180deg,#6fc7ff 0%,#a8b8ff 38%,#ffb3e2 74%,#ffe3a3 100%)";
+    const c = COLORS[currentColor()];
+    $("target").style.background = glossy(currentColor());
+    $("targetIcon").textContent = c.icon;
+    $("targetNeed").textContent = c.name + " × " + state.remaining;
+    const upcoming = level.order.slice(state.boxIndex + 1);
+    $("next").innerHTML = upcoming.length
+      ? "<span>Next</span>" + upcoming.map(k =>
+          '<div class="chip" style="background:' + glossy(k) + '" title="' + COLORS[k].name + '">' + COLORS[k].icon + "</div>").join("")
+      : "<span>Last box</span>";
+  }
+
+  // Buffer
+  const danger = state.buffer.length >= effectiveBuffer() - 1;
+  $("buffer").className = "buffer" + (danger ? " danger" : "");
+  $("buffer").innerHTML = Array.from({ length: effectiveBuffer() }, (_, i) => {
+    const piece = state.buffer[i];
+    return piece
+      ? '<div class="slot filled" style="background:' + glossy(piece) + '">' + COLORS[piece].icon + "</div>"
+      : '<div class="slot' + (i >= level.buffer ? " prism" : "") + '"></div>';
+  }).join("");
+
+  // Columns
+  $("columns").innerHTML = state.columns.map((col, i) => {
+    if (col.length === 0) return '<div class="col empty"><div class="piece" style="background:rgba(255,255,255,.15);box-shadow:none;cursor:default">✓</div><div class="key">' + (i + 1) + "</div></div>";
+    const top = col[0];
+    const match = (top === currentColor() || top === "W") && !state.over;
+    const guided = !state.over && ((levelIndex === 0 && state.sorted === 0) ||
+      (levelIndex === 1 && state.boxIndex === 0)) && top === currentColor() &&
+      i === state.columns.findIndex(c => c[0] === currentColor());
+    return '<div class="col' + (guided ? " guided" : "") + '">' +
+      '<button class="piece c-' + top + (match ? " match" : "") + '" data-col="' + i + '" style="background:' + glossy(top) + '" aria-label="Tap ' + COLORS[top].name + ' piece, column ' + (i + 1) + '"><span class="face">' + faceFor(top) + '</span><span class="badge">' + COLORS[top].icon + "</span></button>" +
+      col.slice(1).map(p => '<div class="upcoming" style="background:' + glossy(p) + '">' + COLORS[p].icon + "</div>").join("") +
+      '<div class="key">' + (i + 1) + "</div></div>";
+  }).join("");
+  document.querySelectorAll(".piece[data-col]").forEach(b =>
+    b.addEventListener("click", () => tap(Number(b.dataset.col))));
+}
+
+function startLevel(i) {
+  if (attemptActive && state && !state.over) attemptEnd("abandon");
+  levelIndex = i;
+  state = newState(i);
+  history = [];
+  $("overlay").classList.remove("show");
+  setHint("Tap a " + COLORS[currentColor()].name.toLowerCase() + " piece to fill the jar.");
+  document.body.className = "";
+  $("speech").classList.remove("show");
+  revivedThisLevel = false;
+  renderWallet();
+  document.documentElement.style.setProperty("--depth",
+    Math.max(...LEVELS[i].columns.map(c => c.length)));
+  showCoach();
+  renderStreak();
+  render();
+}
+
+$("restart").addEventListener("click", () => startLevel(levelIndex));
+$("undo").addEventListener("click", () => {
+  if (!history.length) return;
+  levelStats(levelIndex).undos++; saveStats();
+  state = JSON.parse(history.pop());
+  $("overlay").classList.remove("show");
+  setHint("Undone. Find " + COLORS[currentColor()].name.toLowerCase() + ".");
+  render();
+});
+$("sound").addEventListener("click", () => {
+  soundOn = !soundOn;
+  $("sound").textContent = soundOn ? "🔊" : "🔇";
+});
+document.addEventListener("keydown", e => {
+  if (e.key >= "1" && e.key <= "5") tap(Number(e.key) - 1);
+  if (e.key.toLowerCase() === "r") startLevel(levelIndex);
+});
+
+function renderShop() {
+  const panel = $("shopPanel");
+  const item = (name, desc, btn, id, disabled) =>
+    '<div class="item"><span>' + name + '<br><small style="opacity:.7">' + desc +
+    '</small></span><button id="' + id + '"' + (disabled ? " disabled" : "") + ">" + btn + "</button></div>";
+  panel.innerHTML = "<h3>🛒 Jam Shop</h3>" +
+    "<div>🪙 <b>" + meta.coins + "</b> Jam Coins · 🛡 <b>" + meta.shields + "</b> Shields" +
+    (meta.removeAds ? " · 🚫 Ads removed" : "") + "</div>" +
+    item("🛡 Streak Shield", "Auto-saves your streak + clears the shelf on jam", "40 🪙", "buyShield", meta.coins < 40) +
+    item("🪙 Coin Pack", "+300 Jam Coins", "$0.99 TEST", "buyCoins", false) +
+    item("⭐ Starter Pack", "+500 coins, 2 shields, Remove Ads", "$1.99 TEST", "buyStarter", false) +
+    item("🚫 Remove Ads", "No interstitials, forever", meta.removeAds ? "Owned ✓" : "$2.99 TEST", "buyNoAds", meta.removeAds) +
+    "<div style='margin-top:8px;opacity:.7'>Test mode: buttons grant instantly, no real money or ads. " +
+    "Real AdMob/IAP wiring needs store accounts + approval.</div>";
+  const grant = fn => () => { fn(); saveMeta(); renderWallet(); renderShop(); };
+  $("buyShield").onclick = grant(() => { if (meta.coins >= 40) { meta.coins -= 40; meta.shields++; logEvent("shop_shield", {}); } });
+  $("buyCoins").onclick = grant(() => { meta.coins += 300; logEvent("shop_coins_test", {}); });
+  $("buyStarter").onclick = grant(() => { meta.coins += 500; meta.shields += 2; meta.removeAds = true; logEvent("shop_starter_test", {}); });
+  $("buyNoAds").onclick = grant(() => { meta.removeAds = true; logEvent("shop_remove_ads_test", {}); });
+}
+$("shopBtn").addEventListener("click", () => {
+  const panel = $("shopPanel");
+  panel.hidden = !panel.hidden;
+  if (!panel.hidden) renderShop();
+});
+$("statsBtn").addEventListener("click", () => {
+  const panel = $("statsPanel");
+  panel.hidden = !panel.hidden;
+  if (!panel.hidden) renderStats();
+});
+/* PWA: offline + install prompt (needs HTTPS hosting to activate) */
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+let installPrompt = null;
+window.addEventListener("beforeinstallprompt", e => {
+  e.preventDefault();
+  installPrompt = e;
+  $("installBtn").hidden = false;
+});
+$("installBtn").addEventListener("click", async () => {
+  if (!installPrompt) return;
+  installPrompt.prompt();
+  await installPrompt.userChoice;
+  installPrompt = null;
+  $("installBtn").hidden = true;
+});
+buildCast();
+$("prevLevel").addEventListener("click", () => startLevel(Math.max(0, levelIndex - 1)));
+$("nextLevel").addEventListener("click", () => startLevel(Math.min(LEVELS.length - 1, levelIndex + 1)));
+startLevel(0);
+</script>
+</body>
+</html>
