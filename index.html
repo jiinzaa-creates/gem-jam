@@ -500,6 +500,24 @@
   #reviveRow[hidden] { display: none; }
   #wallet { text-align: center; margin-top: 6px; font-weight: 950; color: #fff;
     text-shadow: 0 2px 0 rgba(60,20,90,.55); font-size: 14px; }
+
+  /* Phone one-screen fit v21: compact chrome, normal buttons */
+  @media (max-width: 640px) {
+    h1 small { display: none; }
+    .progress { margin: 8px 0 4px; }
+    .target-wrap { margin: 8px 0 2px; }
+    .target { width: 150px; min-height: 64px; padding: 8px; }
+    .target .big { font-size: 30px; }
+    .target .need { font-size: 14px; margin-top: 2px; }
+    .next { margin-top: 6px; min-height: 26px; }
+    .hint { margin-top: 8px; }
+    .buffer-label { margin-top: 10px; }
+    .columns { margin-top: 18px; }
+    .actions { margin-top: 14px; gap: 8px; }
+    .actions button { padding: 12px 6px; font-size: 15px; }
+    .foot { display: none; }
+    #streakChip, #wallet { min-height: 0; margin-top: 4px; font-size: 13px; }
+  }
 </style>
 </head>
 <body>
