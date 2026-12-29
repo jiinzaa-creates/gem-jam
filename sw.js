@@ -1,5 +1,5 @@
 // Gem Jam service worker — offline-first, cache the whole game.
-const CACHE = "gemjam-v19";
+const CACHE = "gemjam-v20";
 const ASSETS = [
   "./", "./index.html", "./manifest.webmanifest",
   "./icons/icon-192.png", "./icons/icon-512.png",
@@ -14,6 +14,16 @@ self.addEventListener("activate", e => {
   ).then(() => self.clients.claim()));
 });
 self.addEventListener("fetch", e => {
+  const isPage = e.request.mode === "navigate" || e.request.url.endsWith("/gem-jam/") || e.request.url.endsWith("index.html");
+  if (isPage) {
+    // Network-first for the game page so fixes land immediately; cache is the offline fallback.
+    e.respondWith(fetch(e.request).then(res => {
+      const copy = res.clone();
+      caches.open(CACHE).then(c => c.put("./index.html", copy));
+      return res;
+    }).catch(() => caches.match("./index.html")));
+    return;
+  }
   e.respondWith(
     caches.match(e.request).then(hit => hit || fetch(e.request).then(res => {
       const copy = res.clone();
