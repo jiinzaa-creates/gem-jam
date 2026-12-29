@@ -528,6 +528,13 @@
   }
 
   @media (max-width: 640px) { .mascot { display: none; } }
+
+  .buffer.warm .slot { border-color: #ffb020; }
+  .buffer.danger { animation: dangerPulse .7s ease-in-out infinite; }
+  @keyframes dangerPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(255,93,115,0); } 50% { box-shadow: 0 0 0 6px rgba(255,93,115,.45); } }
+  .upcoming.hidden-gem { background: rgba(255,255,255,.18); color: rgba(255,255,255,.75); font-weight: 950; }
+  #dailyBtn { width: 100%; margin-top: 10px; padding: 12px; border-radius: 99px; border: 3px solid #fff;
+    background: linear-gradient(90deg,#4da3ff,#2ee6a8); color: #06283d; font-weight: 950; font-size: 15px; cursor: pointer; }
 </style>
 </head>
 <body>
@@ -558,7 +565,7 @@
   <div class="stats"><span id="sorted">Sorted 0/0</span><span id="score">Score 0</span><span id="moves">Moves 0</span></div>
 
   <section class="target-wrap">
-    <div class="target-label">Fill this box</div>
+    <div class="target-label" id="targetLabel">Fill this box</div>
     <div class="target" id="target"><div><div class="big" id="targetIcon">●</div><div class="need" id="targetNeed"></div></div></div>
     <div class="next" id="next"></div>
   </section>
@@ -576,6 +583,7 @@
     <button id="statsBtn">📊 Stats</button>
     <button id="shopBtn">🛒 Shop</button>
   </div>
+  <button id="dailyBtn">📅 Daily Jam</button>
   <button id="installBtn" hidden>📲 Install app</button>
   <p class="foot">Matching gems fill the jar. Other gems wait on the Jam Shelf.<br>Jam Shelf full with no match on top = jammed. Keys 1–5 tap, R restarts.<br>Pixel sprites via DogSprite templates (MIT).</p>
 
@@ -792,6 +800,15 @@ function attemptEnd(result) {
   attemptActive = false;
   if (result === "win") {
     meta.coins += 20 + meta.streak * 5;
+    if (dailyMode && meta.dailyDone !== dailyKey()) {
+      meta.coins += 100; meta.dailyDone = dailyKey();
+      const y = new Date(Date.now() - 864e5);
+      const yKey = y.getFullYear() + "-" + (y.getMonth() + 1) + "-" + y.getDate();
+      meta.dailyStreak = meta.dailyLast === yKey ? meta.dailyStreak + 1 : 1;
+      meta.dailyLast = dailyKey();
+      logEvent("daily_win", { dailyStreak: meta.dailyStreak });
+    }
+    dailyMode = false; renderDaily();
     meta.winsSinceAd++;
     meta.streak++;
     if (meta.streak > meta.best) meta.best = meta.streak;
@@ -810,8 +827,21 @@ let meta = JSON.parse(localStorage.getItem("bufferSortMeta") || "null") ||
   { streak: 0, best: 0, coins: 100, shields: 0, removeAds: false, winsSinceAd: 0 };
 meta.coins = meta.coins ?? 100; meta.shields = meta.shields ?? 0;
 meta.removeAds = meta.removeAds ?? false; meta.winsSinceAd = meta.winsSinceAd ?? 0;
+meta.dailyDone = meta.dailyDone ?? ""; meta.dailyStreak = meta.dailyStreak ?? 0; meta.dailyLast = meta.dailyLast ?? "";
+let dailyMode = false;
+function dailyLevelIndex() {
+  const d = new Date(); const seed = d.getFullYear() * 372 + (d.getMonth() + 1) * 31 + d.getDate();
+  return 20 + (seed * 2654435761 % 40);
+}
+function dailyKey() { const d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
+function renderDaily() {
+  const b = $("dailyBtn"); if (!b) return;
+  b.textContent = meta.dailyDone === dailyKey()
+    ? "📅 Daily Jam done ✓ · 🔥" + meta.dailyStreak + " day streak"
+    : "📅 Daily Jam · win +100 🪙" + (meta.dailyStreak ? " · 🔥" + meta.dailyStreak : "");
+}
 let revivedThisLevel = false;
-function renderWallet() {
+function renderWallet() { renderDaily();
   $("wallet").textContent = "🪙 " + meta.coins + " Jam Coins" +
     (meta.shields ? " · 🛡 ×" + meta.shields : "") +
     (meta.removeAds ? " · 🚫 Ads off" : "");
@@ -828,7 +858,7 @@ function renderStreak() {
     el.innerHTML = "🔥 Streak ×" + meta.streak + " — " + (3 - meta.streak) + " more win" +
       (3 - meta.streak > 1 ? "s" : "") + " for the Jam Jar (+1 slot). Don't jam!";
   } else {
-    el.innerHTML = '<span class="bonus">🔥 Streak ×' + meta.streak + " · Jam Jar active (+1 slot)" +
+    el.innerHTML = '<span class="bonus">🔥 Streak ×' + meta.streak + " · Jam Jar + X-Ray active" +
       (meta.streak >= 5 ? " · Score ×2" : " · " + (5 - meta.streak) + " to Score ×2") + "</span>";
   }
 }
@@ -1122,6 +1152,7 @@ function render() {
     $("target").style.background = glossy(currentColor());
     $("targetIcon").textContent = c.icon;
     $("targetNeed").textContent = c.name + " × " + state.remaining;
+    $("targetLabel").textContent = "👇 Tap the " + c.name + " gems";
     const upcoming = level.order.slice(state.boxIndex + 1);
     $("next").innerHTML = upcoming.length
       ? "<span>Next</span>" + upcoming.map(k =>
@@ -1131,7 +1162,8 @@ function render() {
 
   // Buffer
   const danger = state.buffer.length >= effectiveBuffer() - 1;
-  $("buffer").className = "buffer" + (danger ? " danger" : "");
+  const heat = effectiveBuffer() ? state.buffer.length / effectiveBuffer() : 0;
+  $("buffer").className = "buffer" + (danger ? " danger" : heat >= .6 ? " warm" : "");
   $("buffer").innerHTML = Array.from({ length: effectiveBuffer() }, (_, i) => {
     const piece = state.buffer[i];
     return piece
@@ -1149,7 +1181,8 @@ function render() {
       i === state.columns.findIndex(c => c[0] === currentColor());
     return '<div class="col' + (guided ? " guided" : "") + '">' +
       '<button class="piece c-' + top + (match ? " match" : "") + '" data-col="' + i + '" style="background:' + glossy(top) + '" aria-label="Tap ' + COLORS[top].name + ' piece, column ' + (i + 1) + '"><span class="face">' + faceFor(top) + '</span><span class="badge">' + COLORS[top].icon + "</span></button>" +
-      col.slice(1).map(p => '<div class="upcoming" style="background:' + glossy(p) + '">' + COLORS[p].icon + "</div>").join("") +
+      col.slice(1, meta.streak >= 3 ? undefined : 2).map(p => '<div class="upcoming" style="background:' + glossy(p) + '">' + COLORS[p].icon + "</div>").join("") +
+      (meta.streak < 3 && col.length > 2 ? '<div class="upcoming hidden-gem">?</div>'.repeat(col.length - 2) : "") +
       '<div class="key">' + (i + 1) + "</div></div>";
   }).join("");
   document.querySelectorAll(".piece[data-col]").forEach(b =>
@@ -1302,6 +1335,7 @@ if (/iphone|ipad|ipod/i.test(navigator.userAgent) && !navigator.standalone) {
   b.hidden = false;
   b.addEventListener("click", () => setHint("Tap Share ⬆️ in Safari, then 'Add to Home Screen' to install Gem Jam."));
 }
+$("dailyBtn").addEventListener("click", () => { dailyMode = true; startLevel(dailyLevelIndex()); setHint("📅 Daily Jam — win for +100 coins. Don't get jammed!"); });
 $("installBtn").addEventListener("click", async () => {
   if (!installPrompt) return;
   installPrompt.prompt();
