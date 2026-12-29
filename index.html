@@ -1052,7 +1052,7 @@ function logEvent(type, data) {
   stats.events.push({ v: 2, id: "ev-" + Math.random().toString(36).slice(2, 10),
     t: Date.now(), ts: new Date().toISOString(), type, level: levelIndex + 1,
     chapter: levelIndex >= 30 ? 2 : 1, installId: stats.installId, sessionId: SESSION_ID,
-    build: BUILD_VERSION, streak: (typeof meta !== "undefined" ? meta.streak : 0), ...data });
+    build: BUILD_VERSION, streak: (typeof meta !== "undefined" ? meta.streak : 0), coins: (typeof meta !== "undefined" ? meta.coins : null), ...data });
   if (stats.events.length > 1000) stats.events = stats.events.slice(-1000);
   saveStats();
 }
@@ -1076,7 +1076,8 @@ function attemptEnd(result) {
   else ls.abandons++;
   attemptActive = false;
   if (result === "win") {
-    meta.coins += 20 + meta.streak * 5;
+    const replay = completed.has(levelIndex);
+    meta.coins += (replay ? 5 : 20) + 5 * Math.min(meta.streak, 5); // capped streak term; replays pay reduced
     if (dailyMode && meta.dailyDone !== dailyKey()) {
       meta.coins += 100; meta.dailyDone = dailyKey();
       const y = new Date(Date.now() - 864e5);
@@ -1578,6 +1579,7 @@ function render() {
 }
 
 function startLevel(i) {
+  if (dailyMode && i !== dailyLevelIndex()) dailyMode = false;
   if (attemptActive && state && !state.over) attemptEnd("abandon");
   levelIndex = i;
   state = newState(i);
@@ -1642,9 +1644,9 @@ function renderShop() {
   panel.innerHTML = "<h3>🛒 Jam Shop</h3>" +
     "<div>🪙 <b>" + meta.coins + "</b> Jam Coins · 🛡 <b>" + meta.shields + "</b> Shields" +
     (meta.removeAds ? " · 🚫 Ads removed" : "") + "</div>" +
-    item("🛡 Streak Shield", "Auto-saves your streak + clears the shelf on jam", "40 🪙", "buyShield", meta.coins < 40) +
+    item("🛡 Streak Shield", "Auto-saves your streak + clears the shelf on jam. Cheaper than a revive — but it fires automatically.", "40 🪙", "buyShield", meta.coins < 40) +
     item("🪙 Coin Pack", "+300 Jam Coins", "$0.99", "buyCoins", false) +
-    item("⭐ Starter Pack", "+500 coins, 2 shields, Remove Ads", "$1.99", "buyStarter", false) +
+    item("⭐ Starter Pack (one-time)", "+500 coins, 2 shields, Remove Ads", meta.starterOwned ? "Owned ✓" : "$1.99", "buyStarter", !!meta.starterOwned) +
     item("🚫 Remove Ads", "No interstitials, forever", meta.removeAds ? "Owned ✓" : "$2.99", "buyNoAds", meta.removeAds) +
     "<div style='margin-top:8px;opacity:.7'>Secure checkout by Stripe. " +
     "Purchases apply automatically when you return to the game.</div>";
@@ -1726,7 +1728,7 @@ const CLAIM_URL = "https://gem-jam-grant.jiinzaa.workers.dev/claim";
   }
   const grants = {
     coins300: () => { meta.coins += 300; },
-    starter: () => { meta.coins += 500; meta.shields += 2; meta.removeAds = true; },
+    starter: () => { if (meta.starterOwned) return; meta.starterOwned = true; meta.coins += 500; meta.shields += 2; meta.removeAds = true; },
     noads: () => { meta.removeAds = true; }
   };
   if (grants[grant]) applyGrantItem(grant);
