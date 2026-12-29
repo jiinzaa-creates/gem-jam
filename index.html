@@ -1031,8 +1031,9 @@ function showOverlay(won) {
     $("reviveCoinBtn").disabled = meta.coins < 50;
     $("reviveCoinBtn").textContent = "🪙 Revive · 50 (have " + meta.coins + ")";
     $("reviveAdBtn").disabled = false;
-    $("reviveAdBtn").textContent = "▶ Watch ad — revive free (test)";
+    $("reviveAdBtn").textContent = ADS_PUB_ID ? "▶ Watch ad — revive free" : "▶ Watch ad — revive free (test)";
     $("reviveAdBtn").onclick = () => {
+      if (showRewardedAd(() => revive("rewarded_ad"))) return;
       $("reviveAdBtn").disabled = true;
       let left = 3;
       $("reviveAdBtn").textContent = "▶ Ad playing… " + left;
@@ -1054,7 +1055,7 @@ function showOverlay(won) {
       if (!meta.removeAds && levelIndex >= 5 && meta.winsSinceAd >= 5) {
         meta.winsSinceAd = 0; saveMeta();
         logEvent("interstitial_shown", {});
-        setHint("📺 (Test interstitial ad — Remove Ads in the Shop turns these off.)");
+        if (!showInterstitialAd()) setHint("📺 (Test interstitial ad — Remove Ads in the Shop turns these off.)");
       }
       startLevel(last ? 0 : levelIndex + 1);
     } else {
@@ -1195,6 +1196,52 @@ $("statsBtn").addEventListener("click", () => {
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   navigator.serviceWorker.register("sw.js").catch(() => {});
 }
+/* Real ads: Google H5 Games Ads (Ad Placement API).
+   Set ADS_PUB_ID to his AdSense publisher ID (ca-pub-…) after approval;
+   until then rewarded/interstitial fall back to the simulated test ads. */
+const ADS_PUB_ID = "";
+if (ADS_PUB_ID) {
+  const adScript = document.createElement("script");
+  adScript.async = true;
+  adScript.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=" + ADS_PUB_ID;
+  adScript.crossOrigin = "anonymous";
+  document.head.appendChild(adScript);
+  window.adsbygoogle = window.adsbygoogle || [];
+  window.adBreak = window.adConfig = function (o) { adsbygoogle.push(o); };
+  adConfig({ preloadAdBreaks: "on", sound: "on" });
+}
+function showRewardedAd(onReward) {
+  if (!ADS_PUB_ID || typeof adBreak !== "function") return false;
+  adBreak({ type: "reward", name: "revive",
+    beforeReward: showAdFn => showAdFn(),
+    adViewed: () => onReward(),
+    adDismissed: () => setHint("Ad skipped — revive not granted."),
+    adBreakDone: info => logEvent("rewarded_ad_done", { status: info.breakStatus }) });
+  return true;
+}
+function showInterstitialAd() {
+  if (!ADS_PUB_ID || typeof adBreak !== "function") return false;
+  adBreak({ type: "next", name: "between_levels",
+    adBreakDone: info => logEvent("interstitial_done", { status: info.breakStatus }) });
+  return true;
+}
+/* IAP grant return: Stripe payment links redirect back with ?grant=<item>.
+   NOTE: honor-system until a webhook backend verifies payment server-side. */
+(function applyGrant() {
+  const grant = new URLSearchParams(location.search).get("grant");
+  if (!grant) return;
+  const grants = {
+    coins300: () => { meta.coins += 300; },
+    starter: () => { meta.coins += 500; meta.shields += 2; meta.removeAds = true; },
+    noads: () => { meta.removeAds = true; }
+  };
+  if (grants[grant]) {
+    grants[grant](); saveMeta(); renderWallet();
+    logEvent("iap_grant", { grant });
+    history.replaceState(null, "", location.pathname);
+    setTimeout(() => setHint("Purchase applied — thank you! 🍓"), 400);
+  }
+})();
 let installPrompt = null;
 window.addEventListener("beforeinstallprompt", e => {
   e.preventDefault();
