@@ -1228,20 +1228,36 @@ function showInterstitialAd() {
     adBreakDone: info => logEvent("interstitial_done", { status: info.breakStatus }) });
   return true;
 }
-/* IAP grant return: Stripe payment links redirect back with ?grant=<item>.
-   NOTE: honor-system until a webhook backend verifies payment server-side. */
+/* IAP grant return: Stripe payment links redirect back with
+   ?grant=<item>&session_id=<cs_...>. When CLAIM_URL is set, the purchase
+   is verified server-side (Cloudflare Worker checks Stripe + one-time
+   claim) before anything is granted; spoofed grant URLs grant nothing. */
+const CLAIM_URL = "https://gem-jam-grant.jiinzaa.workers.dev/claim";
 (function applyGrant() {
-  const grant = new URLSearchParams(location.search).get("grant");
+  const params = new URLSearchParams(location.search);
+  const grant = params.get("grant");
+  const sessionId = params.get("session_id");
   if (!grant) return;
+  if (CLAIM_URL && !sessionId) { history.replaceState(null, "", location.pathname); return; }
+  if (CLAIM_URL && sessionId) {
+    fetch(CLAIM_URL + "?grant=" + encodeURIComponent(grant) + "&session_id=" + encodeURIComponent(sessionId))
+      .then(r => r.json())
+      .then(d => { if (d.ok) { applyGrantItem(d.grant); } else setHint("Purchase could not be verified — contact support."); })
+      .catch(() => setHint("Purchase verification failed — reopen the game to retry."))
+      .finally(() => history.replaceState(null, "", location.pathname));
+    return;
+  }
   const grants = {
     coins300: () => { meta.coins += 300; },
     starter: () => { meta.coins += 500; meta.shields += 2; meta.removeAds = true; },
     noads: () => { meta.removeAds = true; }
   };
-  if (grants[grant]) {
-    grants[grant](); saveMeta(); renderWallet();
-    logEvent("iap_grant", { grant });
-    history.replaceState(null, "", location.pathname);
+  if (grants[grant]) applyGrantItem(grant);
+  history.replaceState(null, "", location.pathname);
+  function applyGrantItem(g) {
+    if (!grants[g]) return;
+    grants[g](); saveMeta(); renderWallet(); renderShop();
+    logEvent("iap_grant", { grant: g });
     setTimeout(() => setHint("Purchase applied — thank you! 🍓"), 400);
   }
 })();
