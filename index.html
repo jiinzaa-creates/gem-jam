@@ -1267,6 +1267,13 @@ window.addEventListener("beforeinstallprompt", e => {
   installPrompt = e;
   $("installBtn").hidden = false;
 });
+/* iOS has no install prompt: show the Share-sheet route instead */
+if (/iphone|ipad|ipod/i.test(navigator.userAgent) && !navigator.standalone) {
+  const b = $("installBtn");
+  b.textContent = "📲 Install: Share → Add to Home Screen";
+  b.hidden = false;
+  b.addEventListener("click", () => setHint("Tap Share ⬆️ in Safari, then 'Add to Home Screen' to install Gem Jam."));
+}
 $("installBtn").addEventListener("click", async () => {
   if (!installPrompt) return;
   installPrompt.prompt();
